@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\EventController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Pending;
 use App\Livewire\Auth\Register;
@@ -19,4 +20,7 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::get('/', CalendarIndex::class)->name('home');
     Route::get('/calendars/{calendar}', CalendarSettings::class)->name('calendars.show');
+
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::patch('/events/{event}/move', [EventController::class, 'move'])->name('events.move');
 });

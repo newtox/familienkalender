@@ -1,3 +1,155 @@
-<div class="card">
-    <p class="text-sm text-slate-500">{{ __('calendar.no_events') }}</p>
+@php
+    $strings = [
+        'allDay' => __('calendar.all_day'),
+        'noEvents' => __('calendar.no_events'),
+        'moveFailed' => __('calendar.move_failed'),
+        'untilDate' => __('events.until_date'),
+        'frequencies' => __('events.frequencies'),
+        'everyN' => __('events.every_n'),
+    ];
+    $views = [
+        'dayGridMonth' => __('calendar.views.month'),
+        'timeGridWeek' => __('calendar.views.week'),
+        'timeGridDay' => __('calendar.views.day'),
+        'listAgenda' => __('calendar.views.agenda'),
+    ];
+@endphp
+<div
+    class="flex h-full min-h-0 flex-col bg-white dark:bg-slate-950"
+    x-data="calendar({ locale: @js(app()->getLocale()), strings: @js($strings), routes: { events: @js(route('events.index')), move: @js(route('events.move', '__ID__')) } })"
+    @events-changed.window="refetch()"
+    @calendars-changed.window="refetch()"
+>
+    <header class="safe-top border-b border-slate-200 dark:border-slate-800">
+        <div class="flex h-14 items-center gap-0.5 px-1.5 sm:gap-1 sm:px-3">
+            <button type="button" class="icon-btn relative lg:hidden" aria-label="{{ __('common.menu') }}" @click="drawer = true">
+                <x-icon name="menu" />
+            </button>
+            <button type="button" class="btn-secondary hidden px-3 py-1.5 sm:inline-flex" @click="calendar.today()">{{ __('calendar.today') }}</button>
+            <button type="button" class="icon-btn hidden sm:inline-flex" aria-label="{{ __('calendar.previous') }}" @click="calendar.prev()"><x-icon name="left" /></button>
+            <button type="button" class="icon-btn hidden sm:inline-flex" aria-label="{{ __('calendar.next') }}" @click="calendar.next()"><x-icon name="right" /></button>
+            <h1 class="min-w-0 flex-1 truncate px-1 text-base font-semibold capitalize sm:text-xl" x-text="title"></h1>
+            <button type="button" class="icon-btn sm:hidden" aria-label="{{ __('calendar.today') }}" @click="calendar.today()"><x-icon name="today" /></button>
+            <div x-data="{ searching: false }" @close-search.window="searching = false">
+                <button type="button" class="icon-btn" aria-label="{{ __('common.search') }}" @click="searching = true; $wire.set('search', '')"><x-icon name="search" /></button>
+                <x-sheet show="searching" close="searching = false" :title="__('calendar.search_title')">
+                    <div class="relative mb-3">
+                        <x-icon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
+                        <input wire:model.live.debounce.300ms="search" type="search" class="input pl-10" placeholder="{{ __('calendar.search_placeholder') }}" x-init="$watch('searching', v => v && $nextTick(() => $el.focus()))" />
+                    </div>
+                    @if (mb_strlen(trim($search)) >= 2 && empty($results))
+                        <p class="py-6 text-center text-sm text-slate-500">{{ __('common.nothing_found') }}</p>
+                    @endif
+                    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+                        @foreach ($results as $result)
+                            <li wire:key="result-{{ $result['id'] }}">
+                                <button type="button" class="flex w-full items-start gap-3 py-3 text-left" @click="showResult(@js($result))">
+                                    <span class="mt-1.5 size-2.5 shrink-0 rounded-full" style="background: {{ $result['color'] }}"></span>
+                                    <span class="min-w-0">
+                                        <span class="block truncate font-medium">{{ $result['title'] }}</span>
+                                        <span class="block truncate text-xs text-slate-500">
+                                            <span x-text="resultDate(@js($result))"></span>@if ($result['extendedProps']['location_name']) · {{ $result['extendedProps']['location_name'] }}@endif
+                                        </span>
+                                    </span>
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-sheet>
+            </div>
+            <div class="relative">
+                <button type="button" class="btn-ghost gap-1 px-2.5 py-1.5 sm:border sm:border-slate-300 sm:dark:border-slate-700" @click="viewMenu = !viewMenu">
+                    <span x-text="@js($views)[currentView] ?? ''"></span>
+                    <x-icon name="chevronDown" :size="16" />
+                </button>
+                <div x-show="viewMenu" x-cloak class="fixed inset-0 z-30" @click="viewMenu = false"></div>
+                <div x-show="viewMenu" x-cloak x-transition class="absolute right-0 z-40 mt-1 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-slate-800">
+                    @foreach ($views as $id => $label)
+                        <button type="button" class="block w-full px-4 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700" :class="{ 'font-semibold text-brand-600': currentView === '{{ $id }}' }" @click="changeView('{{ $id }}')">{{ $label }}</button>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="relative min-h-0 flex-1 p-1 sm:p-3" wire:ignore @touchstart.passive="onTouchStart($event)" @touchend.passive="onTouchEnd($event)">
+        <div x-ref="calendar" class="h-full"></div>
+    </div>
+
+    @if ($canCreate)
+        <button
+            type="button"
+            class="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 flex size-15 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700 active:scale-95 sm:right-8 sm:bottom-8"
+            aria-label="{{ __('calendar.new_event') }}"
+            @click="openForm({ start: defaultStart() })"
+        >
+            <x-icon name="plus" :size="28" />
+        </button>
+    @endif
+
+    <x-sheet show="detail" close="detail = null" title="">
+        <template x-if="detail">
+            <div class="space-y-4">
+                <div class="flex items-start gap-3">
+                    <span class="mt-2 size-3.5 shrink-0 rounded" :style="{ background: detail.color }"></span>
+                    <div class="min-w-0">
+                        <h3 class="text-xl leading-snug font-semibold break-words" x-text="detail.title"></h3>
+                        <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" x-text="whenText()"></p>
+                        <p class="mt-0.5 flex items-center gap-1 text-sm text-slate-500" x-show="repeatText()"><x-icon name="repeat" :size="14" /> <span x-text="repeatText()"></span></p>
+                    </div>
+                </div>
+
+                <template x-if="detail.location_name">
+                    <div class="flex items-start gap-3">
+                        <x-icon name="pin" :size="18" class="mt-0.5 shrink-0 text-slate-500" />
+                        <span class="min-w-0 text-sm">
+                            <span class="block font-medium" x-text="detail.location_name"></span>
+                            <span class="block text-slate-500" x-show="detail.location_address && detail.location_address !== detail.location_name" x-text="detail.location_address"></span>
+                        </span>
+                    </div>
+                </template>
+
+                <template x-if="detail.description">
+                    <div class="flex items-start gap-3">
+                        <x-icon name="text" :size="18" class="mt-0.5 shrink-0 text-slate-500" />
+                        <p class="min-w-0 text-sm whitespace-pre-wrap break-words" x-html="descriptionHtml()"></p>
+                    </div>
+                </template>
+
+                <div class="flex items-center gap-3 text-sm text-slate-500">
+                    <x-icon name="calendar" :size="18" class="shrink-0" />
+                    <span>
+                        <span x-text="detail.calendar_name"></span><template x-if="detail.created_by"><span x-text="' · ' + @js(__('events.created_by')).replace(':name', detail.created_by)"></span></template>
+                    </span>
+                </div>
+
+                <template x-if="detail.can_edit">
+                    <div>
+                        <div x-show="confirming" class="rounded-2xl border border-red-200 bg-red-50 p-3 dark:border-red-500/30 dark:bg-red-500/10">
+                            <p class="mb-2 text-sm font-medium" x-text="detail.repeat !== 'none' ? @js(__('events.delete_recurring')) : @js(__('events.delete_confirm'))"></p>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-if="detail.repeat !== 'none'">
+                                    <div class="contents">
+                                        <button type="button" class="btn-secondary" @click="deleteDetail('single')">{{ __('events.only_this') }}</button>
+                                        <button type="button" class="btn-secondary" @click="deleteDetail('following')">{{ __('events.this_and_following') }}</button>
+                                        <button type="button" class="btn-danger" @click="deleteDetail('all')">{{ __('events.all_events') }}</button>
+                                    </div>
+                                </template>
+                                <template x-if="detail.repeat === 'none'">
+                                    <button type="button" class="btn-danger" @click="deleteDetail('all')">{{ __('common.delete') }}</button>
+                                </template>
+                                <button type="button" class="btn-ghost" @click="confirming = false">{{ __('common.cancel') }}</button>
+                            </div>
+                        </div>
+                        <div x-show="!confirming" class="flex gap-2 pt-1">
+                            <button type="button" class="btn-secondary flex-1" @click="confirming = true"><x-icon name="trash" :size="16" /> {{ __('common.delete') }}</button>
+                            <button type="button" class="btn-primary flex-1" @click="editDetail()"><x-icon name="edit" :size="16" /> {{ __('common.edit') }}</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </x-sheet>
+
+    <livewire:calendar.event-form />
 </div>

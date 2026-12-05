@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Calendar extends Model
@@ -39,6 +40,11 @@ class Calendar extends Model
             ->using(CalendarMember::class)
             ->withPivot(['role', 'status', 'color', 'visible', 'invited_by'])
             ->withTimestamps();
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
     }
 
     public function membership(User $user): ?CalendarMember

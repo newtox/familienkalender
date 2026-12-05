@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Livewire\Calendar;
+
+use App\Models\Event;
+use App\Services\EventService;
+use Carbon\CarbonImmutable;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+class EventForm extends Component
+{
+    public bool $open = false;
+
+    public ?int $eventId = null;
+
+    public ?string $occurrenceDate = null;
+
+    public bool $wasRecurring = false;
+
+    public ?string $seriesStart = null;
+
+    public bool $askScope = false;
+
+    public bool $showDetails = false;
+
+    public ?int $calendar_id = null;
+
+    public string $title = '';
+
+    public string $description = '';
+
+    public bool $all_day = false;
+
+    public string $start_date = '';
+
+    public string $start_time = '';
+
+    public string $end_date = '';
+
+    public string $end_time = '';
+
+    public string $location_name = '';
+
+    public ?string $location_address = null;
+
+    public ?string $location_place_id = null;
+
+    public ?float $location_lat = null;
+
+    public ?float $location_lng = null;
+
+    public string $repeat = 'none';
+
+    public int $interval = 1;
+
+    public string $repeat_until = '';
+
+    private int $durationMinutes = 60;
+
+    #[On('open-event-form')]
+    public function openForm(?array $defaults = null, ?array $event = null): void
+    {
+        $this->resetErrorBag();
+        $this->reset('eventId', 'occurrenceDate', 'wasRecurring', 'seriesStart', 'askScope', 'title', 'description', 'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng', 'repeat', 'interval', 'repeat_until');
+
+        $tz = config('app.timezone');
+
+        if ($event) {
+            $start = CarbonImmutable::parse($event['start'], $tz);
+            $end = CarbonImmutable::parse($event['end'] ?: $event['start'], $tz);
+            if ($event['allDay']) {
+                $end = $end->subDay()->max($start);
+            }
+
+            $this->eventId = (int) $event['event_id'];
+            $this->occurrenceDate = $event['occurrence_date'];
+            $this->wasRecurring = ($event['repeat'] ?? 'none') !== 'none';
+            $this->seriesStart = $event['series_start'] ?? null;
+            $this->calendar_id = (int) $event['calendar_id'];
+            $this->title = $event['title'];
+            $this->description = (string) ($event['description'] ?? '');
+            $this->all_day = (bool) $event['allDay'];
+            $this->location_name = (string) ($event['location_name'] ?? '');
+            $this->location_address = $event['location_address'] ?? null;
+            $this->location_place_id = $event['location_place_id'] ?? null;
+            $this->location_lat = $event['location_lat'] ?? null;
+            $this->location_lng = $event['location_lng'] ?? null;
+            $this->repeat = $event['repeat'] ?? 'none';
+            $this->interval = (int) ($event['interval'] ?? 1);
+            $this->repeat_until = (string) ($event['repeat_until'] ?? '');
+        } else {
+            $start = CarbonImmutable::parse($defaults['start'] ?? now()->addHour()->startOfHour(), $tz);
+            $this->all_day = (bool) ($defaults['allDay'] ?? false);
+            $end = isset($defaults['end']) ? CarbonImmutable::parse($defaults['end'], $tz) : $start->addHour();
+            if ($this->all_day) {
+                $end = isset($defaults['end']) ? $end->subDay()->max($start) : $start;
+            }
+
+            $calendars = $this->calendars();
+            $preferred = (int) ($defaults['calendar_id'] ?? 0);
+            $this->calendar_id = $calendars->firstWhere('id', $preferred)?->id ?? $calendars->first()?->id;
+        }
+
+        $this->start_date = $start->toDateString();
+        $this->start_time = $this->all_day ? '09:00' : $start->format('H:i');
+        $this->end_date = $end->toDateString();
+        $this->end_time = $this->all_day ? '10:00' : $end->format('H:i');
+        $this->showDetails = filled($this->description) || filled($this->location_name) || $this->repeat !== 'none';
+        $this->open = true;
+    }
+
+    public function updatingStartDate(): void
+    {
+        $this->rememberDuration();
+    }
+
+    public function updatingStartTime(): void
+    {
+        $this->rememberDuration();
+    }
+
+    public function updatedStartDate(): void
+    {
+        $this->shiftEnd();
+    }
+
+    public function updatedStartTime(): void
+    {
+        $this->shiftEnd();
+    }
+
+    public function save(EventService $events, ?string $scope = null)
+    {
+        if ($this->eventId && $this->wasRecurring && $scope === null) {
+            $this->askScope = true;
+
+            return;
+        }
+
+        $user = auth()->user();
+        $input = $this->input($scope ?? 'all');
+
+        if ($this->eventId) {
+            $events->update($user, Event::findOrFail($this->eventId), $input, $scope ?? 'all', $this->occurrenceDate);
+            $message = __('events.messages.saved');
+        } else {
+            $events->create($user, $input);
+            $message = __('events.messages.created');
+        }
+
+        $this->open = false;
+        $this->askScope = false;
+        $this->dispatch('events-changed');
+        $this->dispatch('toast', message: $message);
+    }
+
+    public function render()
+    {
+        return view('livewire.calendar.event-form', ['calendars' => $this->calendars()]);
+    }
+
+    private function calendars()
+    {
+        return auth()->user()->acceptedCalendars()
+            ->wherePivotIn('role', ['owner', 'editor'])
+            ->orderBy('name')
+            ->get()
+            ->map(fn ($c) => (object) ['id' => $c->id, 'name' => $c->name, 'color' => $c->pivot->color ?? $c->color]);
+    }
+
+    private function rememberDuration(): void
+    {
+        try {
+            $start = CarbonImmutable::parse("{$this->start_date} {$this->start_time}");
+            $end = CarbonImmutable::parse("{$this->end_date} {$this->end_time}");
+            $this->durationMinutes = max(0, (int) $start->diffInMinutes($end));
+        } catch (\Throwable) {
+            $this->durationMinutes = 60;
+        }
+    }
+
+    private function shiftEnd(): void
+    {
+        try {
+            $start = CarbonImmutable::parse("{$this->start_date} {$this->start_time}");
+        } catch (\Throwable) {
+            return;
+        }
+
+        $end = $start->addMinutes($this->durationMinutes);
+        $this->end_date = $end->toDateString();
+        if (! $this->all_day) {
+            $this->end_time = $end->format('H:i');
+        }
+    }
+
+    private function input(string $scope): array
+    {
+        $startDate = $this->start_date;
+        $endDate = $this->end_date;
+
+        if ($scope === 'all' && $this->wasRecurring && $this->seriesStart && $this->occurrenceDate) {
+            $shift = (int) CarbonImmutable::parse($this->occurrenceDate)->diffInDays(CarbonImmutable::parse($this->start_date), false);
+            $span = (int) CarbonImmutable::parse($this->start_date)->diffInDays(CarbonImmutable::parse($this->end_date), false);
+            $seriesStart = CarbonImmutable::parse(substr($this->seriesStart, 0, 10))->addDays($shift);
+            $startDate = $seriesStart->toDateString();
+            $endDate = $seriesStart->addDays($span)->toDateString();
+        }
+
+        return [
+            'calendar_id' => $this->calendar_id,
+            'title' => $this->title,
+            'description' => $this->description ?: null,
+            'all_day' => $this->all_day,
+            'start_date' => $startDate,
+            'start_time' => $this->all_day ? null : $this->start_time,
+            'end_date' => $endDate,
+            'end_time' => $this->all_day ? null : $this->end_time,
+            'location_name' => $this->location_name ?: null,
+            'location_address' => $this->location_address,
+            'location_place_id' => $this->location_place_id,
+            'location_lat' => $this->location_lat,
+            'location_lng' => $this->location_lng,
+            'repeat' => $this->repeat,
+            'interval' => $this->repeat === 'none' ? 1 : max(1, $this->interval),
+            'repeat_until' => $this->repeat === 'none' ? null : ($this->repeat_until ?: null),
+        ];
+    }
+}

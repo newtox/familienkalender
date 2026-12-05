@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'fullcalendar/skeleton.css';
+@import 'fullcalendar/themes/classic/theme.css';
 
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
@@ -134,6 +136,52 @@
     @apply mt-1 text-sm text-red-600 dark:text-red-400;
 }
 
+
+:root {
+    --fc-classic-button: var(--color-white);
+    --fc-classic-button-border: var(--color-slate-300);
+    --fc-classic-button-strong: var(--color-slate-100);
+    --fc-classic-button-strong-border: var(--color-slate-300);
+    --fc-classic-button-outline: color-mix(in srgb, var(--color-brand-500) 40%, transparent);
+    --fc-classic-button-foreground: var(--color-slate-700);
+    --fc-classic-primary: var(--color-brand-600);
+    --fc-classic-primary-foreground: #fff;
+    --fc-classic-event: var(--color-brand-600);
+    --fc-classic-event-contrast: #fff;
+    --fc-classic-background-event: #22c55e;
+    --fc-classic-background-event-opacity: 15%;
+    --fc-classic-background-event-foreground-opacity: 50%;
+    --fc-classic-highlight: color-mix(in srgb, var(--color-brand-500) 15%, transparent);
+    --fc-classic-today: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+    --fc-classic-now: var(--color-red-500);
+    --fc-classic-small-dot-width: 8px;
+    --fc-classic-large-dot-width: 10px;
+    --fc-classic-background: transparent;
+    --fc-classic-faint: var(--color-slate-50);
+    --fc-classic-muted: var(--color-slate-100);
+    --fc-classic-strong: var(--color-slate-200);
+    --fc-classic-foreground: var(--color-slate-900);
+    --fc-classic-faint-foreground: var(--color-slate-400);
+    --fc-classic-muted-foreground: var(--color-slate-500);
+    --fc-classic-border: var(--color-slate-200);
+    --fc-classic-strong-border: var(--color-slate-300);
+}
+
+.dark {
+    --fc-classic-button: var(--color-slate-900);
+    --fc-classic-button-border: var(--color-slate-700);
+    --fc-classic-button-strong: var(--color-slate-800);
+    --fc-classic-button-strong-border: var(--color-slate-600);
+    --fc-classic-button-foreground: var(--color-slate-200);
+    --fc-classic-faint: color-mix(in srgb, white 3%, transparent);
+    --fc-classic-muted: color-mix(in srgb, white 7%, transparent);
+    --fc-classic-strong: color-mix(in srgb, white 12%, transparent);
+    --fc-classic-foreground: var(--color-slate-100);
+    --fc-classic-faint-foreground: var(--color-slate-600);
+    --fc-classic-muted-foreground: var(--color-slate-400);
+    --fc-classic-border: var(--color-slate-800);
+    --fc-classic-strong-border: var(--color-slate-700);
+}
 
 [x-cloak] {
     display: none !important;
