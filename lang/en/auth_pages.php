@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'sign_in' => 'Sign in',
+    'register' => 'Register',
+    'create_account' => 'Create account',
+    'remember_me' => 'Stay signed in',
+    'forgot_link' => 'Forgot password?',
+    'forgot_title' => 'Forgot password',
+    'no_account' => 'No account yet?',
+    'already_registered' => 'Already registered?',
+    'first_user_login' => 'No account exists yet. The first account you register becomes the administrator.',
+    'first_user_register' => 'You are the first user and will become the administrator.',
+    'approval_required' => 'An administrator has to approve your account before you can sign in.',
+    'waiting_title' => 'Waiting for approval',
+    'waiting_text' => 'Your account has been created. As soon as an administrator approves it, you can sign in.',
+    'back_to_sign_in' => 'Back to sign in',
+    'forgot_intro' => 'Send a request to the administrators. As soon as one of them approves it, you can set a new password on this device.',
+    'send_request' => 'Send request',
+    'no_approved_account' => 'There is no approved account with this email address.',
+    'reset_waiting_text' => 'Your request for :email has been sent. Ask an administrator to approve it. Keep this page open or come back later on this device.',
+    'check_again' => 'Check again',
+    'cancel_request' => 'Cancel request',
+    'set_new_password' => 'Set new password',
+    'reset_approved_text' => 'Your request was approved. Choose a new password for :email (possible until :time).',
+    'save_and_sign_in' => 'Save and sign in',
+    'reset_done' => 'Your new password has been saved.',
+];

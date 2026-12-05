@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'tabs' => [
+        'account' => 'Account',
+        'appearance' => 'Appearance',
+        'password' => 'Password',
+        'language' => 'Language',
+    ],
+    'account_hint' => 'Your name is shown to the people you share calendars with.',
+    'email_change_hint' => 'Confirm the change of your email address with your password.',
+    'password_hint' => 'At least 8 characters.',
+    'change_password' => 'Change password',
+    'forgot_hint' => 'Forgot your password? Use “Forgot password?” on the sign-in page. An administrator approves the request and you set a new password yourself.',
+    'theme' => 'Theme',
+    'theme_hint' => '“System” follows the light or dark mode of your device.',
+    'accent' => 'Accent color',
+    'accent_hint' => 'Used for buttons, today and highlights. Calendar colors stay as they are.',
+    'messages' => [
+        'account_saved' => 'Account saved.',
+        'language_changed' => 'Language changed.',
+    ],
+    'themes' => [
+        'system' => 'System',
+        'light' => 'Light',
+        'dark' => 'Dark',
+    ],
+    'accents' => [
+        'blue' => 'Blue',
+        'green' => 'Green',
+        'red' => 'Red',
+        'orange' => 'Orange',
+        'purple' => 'Purple',
+        'pink' => 'Pink',
+        'teal' => 'Teal',
+    ],
+    'title' => 'Settings',
+];

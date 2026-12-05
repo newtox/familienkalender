@@ -1,0 +1,66 @@
+<?php
+
+return [
+    'add_title' => 'Add title',
+    'all_day' => 'All day',
+    'start_date' => 'Start date',
+    'start_time' => 'Start time',
+    'end_date' => 'End date',
+    'end_time' => 'End time',
+    'location' => 'Location',
+    'location_search' => 'Search for a place or address',
+    'location_add' => 'Add location',
+    'location_remove' => 'Remove location',
+    'location_unavailable' => 'Place search is currently unavailable. The text is saved as entered.',
+    'more_options' => 'Repeat & description',
+    'repeat' => 'Repeat',
+    'repeat_none' => 'Does not repeat',
+    'every' => 'Every',
+    'until' => 'until',
+    'until_date' => 'until :date',
+    'frequencies' => [
+        'DAILY' => 'Daily',
+        'WEEKLY' => 'Weekly',
+        'MONTHLY' => 'Monthly',
+        'YEARLY' => 'Yearly',
+    ],
+    'every_n' => [
+        'DAILY' => 'Every :n days',
+        'WEEKLY' => 'Every :n weeks',
+        'MONTHLY' => 'Every :n months',
+        'YEARLY' => 'Every :n years',
+    ],
+    'units' => [
+        'DAILY' => [
+            'one' => 'day',
+            'other' => 'days',
+        ],
+        'WEEKLY' => [
+            'one' => 'week',
+            'other' => 'weeks',
+        ],
+        'MONTHLY' => [
+            'one' => 'month',
+            'other' => 'months',
+        ],
+        'YEARLY' => [
+            'one' => 'year',
+            'other' => 'years',
+        ],
+    ],
+    'description_placeholder' => 'Notes, links, what to bring …',
+    'recurring_question' => 'This is a recurring event. What should be changed?',
+    'only_this' => 'Only this event',
+    'this_and_following' => 'This and following',
+    'all_events' => 'All events',
+    'delete_recurring' => 'Delete recurring event',
+    'delete_confirm' => 'Delete this event?',
+    'directions' => 'Directions',
+    'created_by' => 'created by :name',
+    'messages' => [
+        'created' => 'Event created.',
+        'saved' => 'Event saved.',
+        'deleted' => 'Event deleted.',
+    ],
+    'end_after_start' => 'The end must be after the start.',
+];

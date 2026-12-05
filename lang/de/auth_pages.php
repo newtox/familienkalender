@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'sign_in' => 'Anmelden',
+    'register' => 'Registrieren',
+    'create_account' => 'Konto erstellen',
+    'remember_me' => 'Angemeldet bleiben',
+    'forgot_link' => 'Passwort vergessen?',
+    'forgot_title' => 'Passwort vergessen',
+    'no_account' => 'Noch kein Konto?',
+    'already_registered' => 'Schon registriert?',
+    'first_user_login' => 'Es gibt noch kein Konto. Das erste registrierte Konto wird automatisch Admin.',
+    'first_user_register' => 'Du bist der erste Nutzer und wirst Admin.',
+    'approval_required' => 'Ein Admin muss dein Konto freigeben, bevor du dich anmelden kannst.',
+    'waiting_title' => 'Wartet auf Freigabe',
+    'waiting_text' => 'Dein Konto wurde erstellt. Sobald ein Admin es freigibt, kannst du dich anmelden.',
+    'back_to_sign_in' => 'Zurück zur Anmeldung',
+    'forgot_intro' => 'Schick eine Anfrage an die Admins. Sobald einer sie freigibt, kannst du auf diesem Gerät ein neues Passwort eintragen.',
+    'send_request' => 'Anfrage senden',
+    'no_approved_account' => 'Es gibt kein freigegebenes Konto mit dieser E-Mail-Adresse.',
+    'reset_waiting_text' => 'Deine Anfrage für :email wurde gesendet. Sag einem Admin Bescheid, damit er sie freigibt. Lass die Seite offen oder komm später auf diesem Gerät zurück.',
+    'check_again' => 'Erneut prüfen',
+    'cancel_request' => 'Anfrage zurückziehen',
+    'set_new_password' => 'Neues Passwort festlegen',
+    'reset_approved_text' => 'Deine Anfrage wurde freigegeben. Wähle ein neues Passwort für :email (möglich bis :time).',
+    'save_and_sign_in' => 'Speichern und anmelden',
+    'reset_done' => 'Dein neues Passwort wurde gespeichert.',
+];

@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'tabs' => [
+        'account' => 'Konto',
+        'appearance' => 'Darstellung',
+        'password' => 'Passwort',
+        'language' => 'Sprache',
+    ],
+    'account_hint' => 'Dein Name wird den Leuten angezeigt, mit denen du Kalender teilst.',
+    'email_change_hint' => 'Bestätige die Änderung deiner E-Mail-Adresse mit deinem Passwort.',
+    'password_hint' => 'Mindestens 8 Zeichen.',
+    'change_password' => 'Passwort ändern',
+    'forgot_hint' => 'Passwort vergessen? Nutze „Passwort vergessen?“ auf der Anmeldeseite. Ein Admin gibt die Anfrage frei, und du trägst dein neues Passwort selbst ein.',
+    'theme' => 'Design',
+    'theme_hint' => '„System“ folgt dem hellen oder dunklen Modus deines Geräts.',
+    'accent' => 'Akzentfarbe',
+    'accent_hint' => 'Für Buttons, den heutigen Tag und Hervorhebungen. Die Kalenderfarben bleiben, wie sie sind.',
+    'messages' => [
+        'account_saved' => 'Konto gespeichert.',
+        'language_changed' => 'Sprache geändert.',
+    ],
+    'themes' => [
+        'system' => 'System',
+        'light' => 'Hell',
+        'dark' => 'Dunkel',
+    ],
+    'accents' => [
+        'blue' => 'Blau',
+        'green' => 'Grün',
+        'red' => 'Rot',
+        'orange' => 'Orange',
+        'purple' => 'Lila',
+        'pink' => 'Pink',
+        'teal' => 'Türkis',
+    ],
+    'title' => 'Einstellungen',
+];

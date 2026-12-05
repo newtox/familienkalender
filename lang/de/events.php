@@ -1,0 +1,66 @@
+<?php
+
+return [
+    'add_title' => 'Titel hinzufügen',
+    'all_day' => 'Ganztägig',
+    'start_date' => 'Startdatum',
+    'start_time' => 'Startzeit',
+    'end_date' => 'Enddatum',
+    'end_time' => 'Endzeit',
+    'location' => 'Ort',
+    'location_search' => 'Ort oder Adresse suchen',
+    'location_add' => 'Ort hinzufügen',
+    'location_remove' => 'Ort entfernen',
+    'location_unavailable' => 'Die Ortssuche ist gerade nicht verfügbar. Der Text wird so gespeichert, wie er eingegeben wurde.',
+    'more_options' => 'Wiederholung & Beschreibung',
+    'repeat' => 'Wiederholen',
+    'repeat_none' => 'Wiederholt sich nicht',
+    'every' => 'Alle',
+    'until' => 'bis',
+    'until_date' => 'bis :date',
+    'frequencies' => [
+        'DAILY' => 'Täglich',
+        'WEEKLY' => 'Wöchentlich',
+        'MONTHLY' => 'Monatlich',
+        'YEARLY' => 'Jährlich',
+    ],
+    'every_n' => [
+        'DAILY' => 'Alle :n Tage',
+        'WEEKLY' => 'Alle :n Wochen',
+        'MONTHLY' => 'Alle :n Monate',
+        'YEARLY' => 'Alle :n Jahre',
+    ],
+    'units' => [
+        'DAILY' => [
+            'one' => 'Tag',
+            'other' => 'Tage',
+        ],
+        'WEEKLY' => [
+            'one' => 'Woche',
+            'other' => 'Wochen',
+        ],
+        'MONTHLY' => [
+            'one' => 'Monat',
+            'other' => 'Monate',
+        ],
+        'YEARLY' => [
+            'one' => 'Jahr',
+            'other' => 'Jahre',
+        ],
+    ],
+    'description_placeholder' => 'Notizen, Links, was mitbringen …',
+    'recurring_question' => 'Das ist ein wiederkehrender Termin. Was soll geändert werden?',
+    'only_this' => 'Nur diesen Termin',
+    'this_and_following' => 'Diesen und folgende',
+    'all_events' => 'Alle Termine',
+    'delete_recurring' => 'Wiederkehrenden Termin löschen',
+    'delete_confirm' => 'Diesen Termin löschen?',
+    'directions' => 'Route',
+    'created_by' => 'erstellt von :name',
+    'messages' => [
+        'created' => 'Termin erstellt.',
+        'saved' => 'Termin gespeichert.',
+        'deleted' => 'Termin gelöscht.',
+    ],
+    'end_after_start' => 'Das Ende muss nach dem Beginn liegen.',
+];
