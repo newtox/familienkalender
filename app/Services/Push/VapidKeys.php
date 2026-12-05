@@ -18,7 +18,7 @@ class VapidKeys
     {
         $subject = (string) config('webpush.subject');
         if (! str_starts_with($subject, 'mailto:') && ! str_starts_with($subject, 'https://')) {
-            $subject = 'mailto:'.$subject;
+            $subject = str_contains($subject, '@') ? 'mailto:'.$subject : 'mailto:admin@'.(parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost');
         }
 
         return ['VAPID' => ['subject' => $subject, ...$this->keys()]];
