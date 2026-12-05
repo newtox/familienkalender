@@ -5,14 +5,20 @@ namespace App\Livewire\Calendar;
 use App\Models\Calendar;
 use App\Models\CalendarMember;
 use App\Models\User;
+use App\Services\Ics\IcsImporter;
 use App\Services\Push\Notifier;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 use function Illuminate\Support\defer;
 
 class Settings extends Component
 {
+    use WithFileUploads;
+
+    public $importFile = null;
+
     public Calendar $calendar;
 
     public string $name = '';
@@ -121,6 +127,25 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.member_removed'));
     }
 
+    public function import(IcsImporter $importer): void
+    {
+        abort_unless(auth()->user()->can('editEvents', $this->calendar), 403);
+
+        $this->validate(['importFile' => ['required', 'file', 'max:5120', 'extensions:ics']]);
+
+        $result = $importer->import($this->calendar, auth()->user(), (string) file_get_contents($this->importFile->getRealPath()));
+        $this->importFile = null;
+
+        if ($result['total'] === 0) {
+            $this->dispatch('toast', message: __('calendars.messages.import_empty'), type: 'error');
+
+            return;
+        }
+
+        $this->dispatch('calendars-changed');
+        $this->dispatch('toast', message: __('calendars.messages.imported', ['count' => $result['created'] + $result['updated']]));
+    }
+
     public function regenerateToken(): void
     {
         $this->authorize('manage', $this->calendar);
@@ -178,6 +203,7 @@ class Settings extends Component
         return view('livewire.calendar.settings', [
             'role' => $role,
             'isOwner' => $isOwner,
+            'canEdit' => in_array($role, [CalendarMember::OWNER, CalendarMember::EDITOR], true),
             'members' => $members,
             'results' => $results,
             'colors' => Calendar::COLORS,

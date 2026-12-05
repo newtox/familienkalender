@@ -29,6 +29,7 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::get('/', CalendarIndex::class)->name('home');
     Route::get('/calendars/{calendar}', CalendarSettings::class)->name('calendars.show');
+    Route::get('/calendars/{calendar}/export.ics', [IcsController::class, 'export'])->name('calendars.export');
 
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::patch('/events/{event}/move', [EventController::class, 'move'])->name('events.move');

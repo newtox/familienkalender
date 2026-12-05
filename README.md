@@ -25,6 +25,7 @@ The interface is available in German and English.
 - **Locations via Google Maps:** place and address search while typing (Places API), map preview in the event, buttons for directions and Google Maps
 - **Push notifications:** turn them on per device. Per calendar you choose a default reminder (at start up to one week before) and whether you want to be notified about new, changed or deleted events by others. Every event can have its own reminder, and invitations notify the invited person
 - **Subscribe on the phone:** every calendar has a private ICS link for Google Calendar, Apple Calendar or Outlook (read only, including recurring events and time zone)
+- **Import & export:** import .ics files, e.g. from Google Calendar, into a calendar or straight into a new one. Importing again updates events instead of duplicating them. Every calendar can be downloaded as an .ics file
 - **Search** across all events by title, place or description
 - **Forgot password without email:** request a reset on the sign-in page, an admin approves it, then you set a new password yourself on the same device (valid for 24 hours)
 - **Installable PWA** with app icon, standalone mode, shortcut "New event" and offline page

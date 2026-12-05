@@ -147,6 +147,27 @@
         </div>
     </section>
 
+    <section class="card">
+        <h2 class="mb-4 flex items-center gap-2 font-semibold"><x-icon name="swap" :size="18" /> {{ __('calendars.import_export') }}</h2>
+        <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <span class="text-sm">{{ __('calendars.export_text') }}</span>
+                <a href="{{ route('calendars.export', $calendar) }}" class="btn-secondary" download><x-icon name="download" :size="16" /> {{ __('calendars.export') }}</a>
+            </div>
+            @if ($canEdit)
+                <form wire:submit="import" class="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+                    <label class="label" for="import-file">{{ __('calendars.import_text') }}</label>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <input id="import-file" type="file" wire:model="importFile" accept=".ics,text/calendar" class="min-w-0 flex-1 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium dark:file:bg-slate-800 dark:file:text-slate-200" />
+                        <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="importFile,import"><x-icon name="upload" :size="16" /> {{ __('calendars.import') }}</button>
+                    </div>
+                    <p class="text-xs text-slate-500">{{ __('calendars.import_hint') }}</p>
+                    @error('importFile') <p class="error">{{ $message }}</p> @enderror
+                </form>
+            @endif
+        </div>
+    </section>
+
     <section class="card border-red-200 dark:border-red-500/30">
         @if ($isOwner)
             <h2 class="mb-1 font-semibold text-red-600">{{ __('calendars.delete_title') }}</h2>

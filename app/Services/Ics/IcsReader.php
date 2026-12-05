@@ -1,0 +1,306 @@
+<?php
+
+namespace App\Services\Ics;
+
+use Carbon\CarbonImmutable;
+use DateTimeZone;
+use Throwable;
+
+class IcsReader
+{
+    private const WINDOWS_ZONES = [
+        'W. Europe Standard Time' => 'Europe/Berlin',
+        'Central Europe Standard Time' => 'Europe/Budapest',
+        'Romance Standard Time' => 'Europe/Paris',
+        'Central European Standard Time' => 'Europe/Warsaw',
+        'GMT Standard Time' => 'Europe/London',
+        'Greenwich Standard Time' => 'Atlantic/Reykjavik',
+        'E. Europe Standard Time' => 'Europe/Chisinau',
+        'FLE Standard Time' => 'Europe/Kiev',
+        'GTB Standard Time' => 'Europe/Bucharest',
+        'Russian Standard Time' => 'Europe/Moscow',
+        'Turkey Standard Time' => 'Europe/Istanbul',
+        'Eastern Standard Time' => 'America/New_York',
+        'Central Standard Time' => 'America/Chicago',
+        'Mountain Standard Time' => 'America/Denver',
+        'Pacific Standard Time' => 'America/Los_Angeles',
+        'UTC' => 'UTC',
+    ];
+
+    private string $zone;
+
+    public function __construct()
+    {
+        $this->zone = config('app.timezone');
+    }
+
+    public function read(string $content): array
+    {
+        $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+        $lines = preg_split('/\r\n|\n|\r/', $content);
+        $unfolded = [];
+        foreach ($lines as $line) {
+            if ($line !== '' && ($line[0] === ' ' || $line[0] === "\t") && $unfolded) {
+                $unfolded[count($unfolded) - 1] .= substr($line, 1);
+            } elseif ($line !== '') {
+                $unfolded[] = $line;
+            }
+        }
+
+        $calendarName = null;
+        $events = [];
+        $current = null;
+        $depth = 0;
+
+        foreach ($unfolded as $line) {
+            [$name, $params, $value] = $this->parseLine($line);
+
+            if ($name === 'BEGIN') {
+                if (strtoupper($value) === 'VEVENT' && $current === null) {
+                    $current = [];
+                    $depth = 0;
+                } elseif ($current !== null) {
+                    $depth++;
+                }
+                continue;
+            }
+
+            if ($name === 'END') {
+                if ($current !== null && $depth > 0) {
+                    $depth--;
+                } elseif ($current !== null && strtoupper($value) === 'VEVENT') {
+                    $events[] = $current;
+                    $current = null;
+                }
+                continue;
+            }
+
+            if ($current === null) {
+                if ($name === 'X-WR-CALNAME') {
+                    $calendarName = $this->unescape($value);
+                }
+                continue;
+            }
+
+            if ($depth === 0) {
+                $current[$name][] = ['params' => $params, 'value' => $value];
+            }
+        }
+
+        return [
+            'name' => $calendarName,
+            'events' => array_values(array_filter(array_map(fn ($event) => $this->event($event), $events))),
+        ];
+    }
+
+    private function parseLine(string $line): array
+    {
+        $colon = null;
+        $quoted = false;
+        $length = strlen($line);
+        for ($i = 0; $i < $length; $i++) {
+            if ($line[$i] === '"') {
+                $quoted = ! $quoted;
+            } elseif ($line[$i] === ':' && ! $quoted) {
+                $colon = $i;
+                break;
+            }
+        }
+
+        if ($colon === null) {
+            return ['', [], ''];
+        }
+
+        $head = substr($line, 0, $colon);
+        $value = substr($line, $colon + 1);
+        $parts = str_getcsv($head, ';', '"', '');
+        $name = strtoupper(array_shift($parts));
+        $params = [];
+        foreach ($parts as $part) {
+            [$key, $paramValue] = array_pad(explode('=', $part, 2), 2, '');
+            $params[strtoupper($key)] = trim($paramValue, '"');
+        }
+
+        return [$name, $params, $value];
+    }
+
+    private function event(array $raw): ?array
+    {
+        $first = fn (string $key) => $raw[$key][0] ?? null;
+
+        $status = strtoupper((string) ($first('STATUS')['value'] ?? ''));
+        $start = $first('DTSTART');
+        if ($status === 'CANCELLED' || ! $start) {
+            return null;
+        }
+
+        $allDay = $this->isDate($start);
+        $startsAt = $this->date($start, $allDay);
+        if (! $startsAt) {
+            return null;
+        }
+
+        $end = $first('DTEND');
+        $endsAt = $end ? $this->date($end, $allDay) : null;
+        if (! $endsAt && ($duration = $first('DURATION'))) {
+            $endsAt = $this->addDuration($startsAt, $duration['value']);
+        }
+        $endsAt ??= $allDay ? $startsAt->addDay() : $startsAt;
+        if ($endsAt->lt($startsAt)) {
+            $endsAt = $startsAt;
+        }
+        if ($allDay && $endsAt->eq($startsAt)) {
+            $endsAt = $startsAt->addDay();
+        }
+
+        $location = $first('LOCATION') ? trim($this->unescape($first('LOCATION')['value'])) : null;
+        $geo = $first('GEO') ? array_map('trim', explode(';', $first('GEO')['value'])) : null;
+        $recurrenceId = $first('RECURRENCE-ID');
+
+        $event = [
+            'uid' => $first('UID') ? mb_substr(trim($first('UID')['value']), 0, 250) : null,
+            'title' => mb_substr(trim($this->unescape((string) ($first('SUMMARY')['value'] ?? ''))), 0, 200) ?: '–',
+            'description' => $first('DESCRIPTION') ? mb_substr(trim($this->unescape($first('DESCRIPTION')['value'])), 0, 5000) ?: null : null,
+            'location_name' => $location ? mb_substr($location, 0, 250) : null,
+            'location_lat' => $geo && count($geo) === 2 && is_numeric($geo[0]) && is_numeric($geo[1]) ? (float) $geo[0] : null,
+            'location_lng' => $geo && count($geo) === 2 && is_numeric($geo[0]) && is_numeric($geo[1]) ? (float) $geo[1] : null,
+            'all_day' => $allDay,
+            'starts_at' => $startsAt,
+            'ends_at' => $endsAt,
+            'rrule' => null,
+            'repeat_until' => null,
+            'exdates' => [],
+            'recurrence_date' => $recurrenceId ? $this->date($recurrenceId, $this->isDate($recurrenceId))?->toDateString() : null,
+        ];
+
+        if (! $recurrenceId && ($rule = $first('RRULE'))) {
+            [$event['rrule'], $event['repeat_until']] = $this->rule($rule['value'], $allDay);
+            if ($event['rrule']) {
+                foreach ($raw['EXDATE'] ?? [] as $exdate) {
+                    foreach (explode(',', $exdate['value']) as $value) {
+                        $date = $this->date(['params' => $exdate['params'], 'value' => trim($value)], $this->isDate(['params' => $exdate['params'], 'value' => trim($value)]));
+                        if ($date) {
+                            $event['exdates'][] = $date->toDateString();
+                        }
+                    }
+                }
+                $event['exdates'] = array_values(array_unique($event['exdates']));
+                sort($event['exdates']);
+            }
+        }
+
+        return $event;
+    }
+
+    private function rule(string $value, bool $allDay): array
+    {
+        $parts = [];
+        foreach (explode(';', $value) as $chunk) {
+            [$key, $part] = array_pad(explode('=', $chunk, 2), 2, null);
+            if ($key && $part !== null && $part !== '') {
+                $parts[strtoupper(trim($key))] = strtoupper(trim($part));
+            }
+        }
+
+        if (! in_array($parts['FREQ'] ?? null, ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'], true)) {
+            return [null, null];
+        }
+
+        $until = null;
+        if (isset($parts['UNTIL'])) {
+            $until = $this->date(['params' => [], 'value' => $parts['UNTIL']], strlen($parts['UNTIL']) === 8)?->startOfDay();
+            unset($parts['UNTIL']);
+        }
+
+        $allowed = ['FREQ', 'INTERVAL', 'COUNT', 'BYDAY', 'BYMONTHDAY', 'BYMONTH', 'BYSETPOS', 'BYYEARDAY', 'BYWEEKNO', 'WKST'];
+        $kept = [];
+        foreach ($allowed as $key) {
+            if (isset($parts[$key]) && preg_match('/^[A-Z0-9,+\-]+$/', $parts[$key])) {
+                $kept[] = $key.'='.$parts[$key];
+            }
+        }
+
+        if (isset($parts['COUNT']) && $until) {
+            $kept = array_values(array_filter($kept, fn ($k) => ! str_starts_with($k, 'COUNT=')));
+        }
+
+        return [mb_substr(implode(';', $kept), 0, 250), $until];
+    }
+
+    private function isDate(array $property): bool
+    {
+        return strtoupper($property['params']['VALUE'] ?? '') === 'DATE' || preg_match('/^\d{8}$/', trim($property['value']));
+    }
+
+    private function date(array $property, bool $allDay): ?CarbonImmutable
+    {
+        $value = trim($property['value']);
+
+        try {
+            if ($allDay) {
+                if (! preg_match('/^(\d{8})/', $value, $m)) {
+                    return null;
+                }
+
+                return CarbonImmutable::createFromFormat('!Ymd', $m[1], $this->zone);
+            }
+
+            if (! preg_match('/^(\d{8}T\d{4,6})(Z?)$/i', $value, $m)) {
+                if (preg_match('/^\d{8}$/', $value)) {
+                    return CarbonImmutable::createFromFormat('!Ymd', $value, $this->zone);
+                }
+
+                return null;
+            }
+
+            $stamp = strlen($m[1]) === 13 ? $m[1].'00' : $m[1];
+            $zone = $m[2] !== '' ? 'UTC' : $this->zoneFor($property['params']['TZID'] ?? null);
+
+            return CarbonImmutable::createFromFormat('Ymd\THis', strtoupper($stamp), $zone)->setTimezone($this->zone);
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function zoneFor(?string $tzid): string
+    {
+        if (! $tzid) {
+            return $this->zone;
+        }
+
+        $tzid = trim($tzid, '"/ ');
+        if (isset(self::WINDOWS_ZONES[$tzid])) {
+            return self::WINDOWS_ZONES[$tzid];
+        }
+
+        try {
+            new DateTimeZone($tzid);
+
+            return $tzid;
+        } catch (Throwable) {
+            foreach (DateTimeZone::listIdentifiers() as $identifier) {
+                if (str_ends_with($tzid, $identifier)) {
+                    return $identifier;
+                }
+            }
+
+            return $this->zone;
+        }
+    }
+
+    private function addDuration(CarbonImmutable $start, string $duration): CarbonImmutable
+    {
+        if (! preg_match('/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i', trim($duration), $m)) {
+            return $start;
+        }
+
+        $seconds = ((int) ($m[2] ?? 0)) * 604800 + ((int) ($m[3] ?? 0)) * 86400 + ((int) ($m[4] ?? 0)) * 3600 + ((int) ($m[5] ?? 0)) * 60 + (int) ($m[6] ?? 0);
+
+        return ($m[1] ?? '') === '-' ? $start : $start->addSeconds($seconds);
+    }
+
+    private function unescape(string $value): string
+    {
+        return preg_replace_callback('/\\\\([\\\;,nN])/', fn ($m) => strtolower($m[1]) === 'n' ? "\n" : $m[1], $value);
+    }
+}

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'import_export' => 'Import & Export',
+    'export_text' => 'Alle Termine als .ics-Datei',
+    'export' => 'Exportieren',
+    'import_text' => '.ics-Datei importieren',
+    'import' => 'Importieren',
+    'import_hint' => 'Z. B. aus Google Kalender (Einstellungen → Importieren & Exportieren). Erneutes Importieren aktualisiert vorhandene Termine.',
+    'import_file' => 'Termine aus Datei (optional)',
     'member_colors' => 'Termine in der Farbe der Person anzeigen',
     'member_colors_hint' => 'Nutzt die Farbe, die jede Person für sich gewählt hat.',
     'personal' => 'Persönlich',
@@ -29,6 +36,8 @@ return [
     'withdraw_confirm' => 'Einladung für :name zurückziehen?',
     'remove_confirm' => ':name aus diesem Kalender entfernen?',
     'messages' => [
+        'imported' => ':count Termine importiert.',
+        'import_empty' => 'Keine Termine in der Datei gefunden.',
         'created' => 'Kalender erstellt.',
         'saved' => 'Kalender gespeichert.',
         'deleted' => 'Kalender gelöscht.',

@@ -153,9 +153,14 @@
                 <span class="label">{{ __('common.color') }}</span>
                 <x-color-picker :colors="$colors" model="color" />
             </div>
+            <div>
+                <label class="label" for="new-calendar-file-{{ $this->getId() }}">{{ __('calendars.import_file') }}</label>
+                <input id="new-calendar-file-{{ $this->getId() }}" type="file" wire:model="importFile" accept=".ics,text/calendar" class="w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium dark:file:bg-slate-800 dark:file:text-slate-200" />
+                @error('importFile') <p class="error">{{ $message }}</p> @enderror
+            </div>
             <div class="flex justify-end gap-3">
                 <button type="button" class="btn-ghost" @click="creating = false">{{ __('common.cancel') }}</button>
-                <button type="submit" class="btn-primary">{{ __('common.create') }}</button>
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled" wire:target="importFile,createCalendar">{{ __('common.create') }}</button>
             </div>
         </form>
     </x-sheet>

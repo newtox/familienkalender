@@ -25,6 +25,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Orte über Google Maps:** Orts- und Adresssuche beim Tippen (Places API), Kartenvorschau im Termin, Buttons für Route und Google Maps
 - **Push-Benachrichtigungen:** pro Gerät einschalten. Pro Kalender wählst du eine Standard-Erinnerung (zu Beginn bis eine Woche vorher) und ob du bei neuen, geänderten oder gelöschten Terminen durch andere benachrichtigt wirst. Jeder Termin kann eine eigene Erinnerung bekommen, und Einladungen benachrichtigen die eingeladene Person
 - **Auf dem Handy abonnieren:** Jeder Kalender hat einen privaten ICS-Link für Google Kalender, Apple Kalender oder Outlook (nur lesen, inklusive Wiederholungen und Zeitzone)
+- **Import & Export:** .ics-Dateien, z. B. aus Google Kalender, in einen Kalender oder direkt in einen neuen importieren. Erneutes Importieren aktualisiert Termine, statt sie doppelt anzulegen. Jeder Kalender lässt sich als .ics-Datei herunterladen
 - **Suche** über alle Termine nach Titel, Ort oder Beschreibung
 - **Passwort vergessen ohne E-Mail:** Auf der Anmeldeseite eine Anfrage stellen, ein Admin gibt sie frei, danach trägst du auf demselben Gerät selbst ein neues Passwort ein (24 Stunden gültig)
 - **Installierbare PWA** mit App-Icon, Vollbildmodus, Shortcut „Neuer Termin“ und Offline-Seite

@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'import_export' => 'Import & export',
+    'export_text' => 'All events as an .ics file',
+    'export' => 'Export',
+    'import_text' => 'Import an .ics file',
+    'import' => 'Import',
+    'import_hint' => 'E.g. from Google Calendar (Settings → Import & export). Importing again updates existing events.',
+    'import_file' => 'Events from file (optional)',
     'member_colors' => 'Show events in the color of the person',
     'member_colors_hint' => 'Uses the color each person picked for themselves.',
     'personal' => 'Personal',
@@ -29,6 +36,8 @@ return [
     'withdraw_confirm' => 'Withdraw the invitation for :name?',
     'remove_confirm' => 'Remove :name from this calendar?',
     'messages' => [
+        'imported' => ':count events imported.',
+        'import_empty' => 'No events found in the file.',
         'created' => 'Calendar created.',
         'saved' => 'Calendar saved.',
         'deleted' => 'Calendar deleted.',

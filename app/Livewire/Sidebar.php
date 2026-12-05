@@ -6,11 +6,17 @@ use App\Models\Calendar;
 use App\Models\CalendarMember;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
+use App\Services\Ics\IcsImporter;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class Sidebar extends Component
 {
+    use WithFileUploads;
+
+    public $importFile = null;
+
     public bool $creating = false;
 
     public string $name = '';
@@ -32,23 +38,39 @@ class Sidebar extends Component
         $this->dispatch('calendars-changed');
     }
 
-    public function createCalendar(): void
+    public function updatedImportFile(IcsImporter $importer): void
+    {
+        $this->validateOnly('importFile', ['importFile' => ['nullable', 'file', 'max:5120', 'extensions:ics']]);
+
+        if ($this->importFile && trim($this->name) === '') {
+            $this->name = mb_substr((string) $importer->name((string) file_get_contents($this->importFile->getRealPath())), 0, 60);
+        }
+    }
+
+    public function createCalendar(IcsImporter $importer): void
     {
         $data = $this->validate([
             'name' => ['required', 'string', 'max:60'],
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'importFile' => ['nullable', 'file', 'max:5120', 'extensions:ics'],
         ]);
 
-        $calendar = new Calendar($data);
+        $calendar = new Calendar(['name' => $data['name'], 'color' => $data['color']]);
         $calendar->owner()->associate(auth()->user());
         $calendar->save();
         $calendar->members()->attach(auth()->id(), ['role' => CalendarMember::OWNER, 'status' => 'accepted']);
 
-        $this->reset('name', 'creating');
+        $imported = $this->importFile
+            ? $importer->import($calendar, auth()->user(), (string) file_get_contents($this->importFile->getRealPath()))
+            : null;
+
+        $this->reset('name', 'creating', 'importFile');
         $this->color = Calendar::COLORS[auth()->user()->acceptedCalendars()->count() % count(Calendar::COLORS)];
 
         $this->dispatch('calendars-changed');
-        $this->dispatch('toast', message: __('calendars.messages.created'));
+        $this->dispatch('toast', message: $imported
+            ? __('calendars.messages.imported', ['count' => $imported['created'] + $imported['updated']])
+            : __('calendars.messages.created'));
     }
 
     public function accept(int $calendarId): void
