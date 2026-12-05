@@ -13,7 +13,7 @@ return [
     'location_search' => 'Search for a place or address',
     'location_add' => 'Add location',
     'location_remove' => 'Remove location',
-    'location_unavailable' => 'Place search is currently unavailable. The text is saved as entered.',
+    'location_unavailable' => 'Place search is currently unavailable.',
     'more_options' => 'Repeat & description',
     'repeat' => 'Repeat',
     'repeat_none' => 'Does not repeat',

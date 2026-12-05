@@ -2,7 +2,6 @@
 
 return [
     'device_title' => 'Dieses Gerät',
-    'device_hint' => 'Benachrichtigungen kommen auf jedem Gerät an, auf dem du sie aktivierst.',
     'enable' => 'Benachrichtigungen aktivieren',
     'disable' => 'Auf diesem Gerät deaktivieren',
     'test' => 'Test senden',
@@ -10,11 +9,10 @@ return [
     'status_off' => 'Auf diesem Gerät nicht aktiv',
     'status_denied' => 'Benachrichtigungen sind im Browser blockiert. Erlaube sie in den Website-Einstellungen und lade die Seite neu.',
     'status_unsupported' => 'Dieser Browser unterstützt keine Push-Benachrichtigungen. Auf dem iPhone musst du die App erst zum Home-Bildschirm hinzufügen.',
-    'install_hint' => 'Tipp: Installiere die App über das Browser-Menü („App installieren“), dann kommen Benachrichtigungen wie bei einer normalen App.',
+    'install_hint' => 'Tipp: Als App installiert kommen Benachrichtigungen zuverlässiger an.',
     'invitations' => 'Einladungen zu Kalendern',
-    'invitations_hint' => 'Wenn dich jemand zu einem Kalender einlädt.',
     'calendars_title' => 'Pro Kalender',
-    'calendars_hint' => 'Erinnerungen und Änderungen durch andere. Deine eigenen Änderungen lösen keine Benachrichtigung aus.',
+    'calendars_hint' => 'Deine eigenen Änderungen lösen keine Benachrichtigung aus.',
     'reminder' => 'Erinnerung',
     'notify_created' => 'Neue Termine',
     'notify_updated' => 'Geänderte Termine',

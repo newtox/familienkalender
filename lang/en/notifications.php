@@ -2,7 +2,6 @@
 
 return [
     'device_title' => 'This device',
-    'device_hint' => 'Notifications arrive on every device where you turn them on.',
     'enable' => 'Turn on notifications',
     'disable' => 'Turn off on this device',
     'test' => 'Send test',
@@ -10,11 +9,10 @@ return [
     'status_off' => 'Off for this device',
     'status_denied' => 'Notifications are blocked in this browser. Allow them in the site settings and reload the page.',
     'status_unsupported' => 'This browser does not support push notifications. On an iPhone, add the app to the home screen first.',
-    'install_hint' => 'Tip: install the app from the browser menu ("Install app") so notifications arrive like from a regular app.',
+    'install_hint' => 'Tip: notifications arrive more reliably once the app is installed.',
     'invitations' => 'Calendar invitations',
-    'invitations_hint' => 'When someone invites you to a calendar.',
     'calendars_title' => 'Per calendar',
-    'calendars_hint' => 'Reminders and changes made by others. Your own changes never trigger a notification.',
+    'calendars_hint' => 'Your own changes never trigger a notification.',
     'reminder' => 'Reminder',
     'notify_created' => 'New events',
     'notify_updated' => 'Changed events',

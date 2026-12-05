@@ -22,8 +22,7 @@
 
     @if ($tab === 'account')
         <section class="card">
-            <h2 class="mb-1 font-semibold">{{ __('settings.tabs.account') }}</h2>
-            <p class="mb-4 text-sm text-slate-500">{{ __('settings.account_hint') }}</p>
+            <h2 class="mb-4 font-semibold">{{ __('settings.tabs.account') }}</h2>
             <form class="space-y-4" wire:submit="saveAccount">
                 <div>
                     <label class="label" for="name">{{ __('common.name') }}</label>
@@ -39,7 +38,6 @@
                     <div>
                         <label class="label" for="account_password">{{ __('common.current_password') }}</label>
                         <input id="account_password" wire:model="account_password" type="password" class="input" required autocomplete="current-password" />
-                        <p class="mt-1 text-xs text-slate-500">{{ __('settings.email_change_hint') }}</p>
                         @error('account_password') <p class="error">{{ $message }}</p> @enderror
                     </div>
                 @endif
@@ -77,12 +75,10 @@
                     <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ __('settings.change_password') }}</button>
                 </div>
             </form>
-            <p class="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800/50">{{ __('settings.forgot_hint') }}</p>
         </section>
     @elseif ($tab === 'notifications')
         <section class="card" x-data="pushDevice({ publicKey: @js($vapidKey), failedText: @js(__('notifications.messages.failed')) })">
             <h2 class="mb-1 flex items-center gap-2 font-semibold"><x-icon name="bell" :size="18" /> {{ __('notifications.device_title') }}</h2>
-            <p class="mb-4 text-sm text-slate-500">{{ __('notifications.device_hint') }}</p>
             <template x-if="!supported">
                 <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-200">{{ __('notifications.status_unsupported') }}</p>
             </template>
@@ -107,7 +103,6 @@
             <label class="flex cursor-pointer items-center justify-between gap-4">
                 <span>
                     <span class="block font-semibold">{{ __('notifications.invitations') }}</span>
-                    <span class="block text-sm text-slate-500">{{ __('notifications.invitations_hint') }}</span>
                 </span>
                 <span class="relative inline-flex shrink-0">
                             <input type="checkbox" class="peer sr-only" @checked($user->notify_invitations) wire:change="setInvitationNotifications($event.target.checked)" />
@@ -208,12 +203,10 @@
                     </button>
                 @endforeach
             </div>
-            <p class="mt-3 text-xs text-slate-500">{{ __('settings.theme_hint') }}</p>
         </section>
 
         <section class="card">
             <h2 class="mb-1 font-semibold">{{ __('settings.accent') }}</h2>
-            <p class="mb-4 text-sm text-slate-500">{{ __('settings.accent_hint') }}</p>
             <div class="flex flex-wrap gap-3">
                 @foreach (\App\Models\User::ACCENTS as $accent)
                     <button

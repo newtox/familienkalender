@@ -13,7 +13,7 @@ return [
     'location_search' => 'Ort oder Adresse suchen',
     'location_add' => 'Ort hinzufügen',
     'location_remove' => 'Ort entfernen',
-    'location_unavailable' => 'Die Ortssuche ist gerade nicht verfügbar. Der Text wird so gespeichert, wie er eingegeben wurde.',
+    'location_unavailable' => 'Ortssuche gerade nicht verfügbar.',
     'more_options' => 'Wiederholung & Beschreibung',
     'repeat' => 'Wiederholen',
     'repeat_none' => 'Wiederholt sich nicht',
