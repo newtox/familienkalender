@@ -75,7 +75,7 @@
             <p class="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800/50">{{ __('settings.forgot_hint') }}</p>
         </section>
     @elseif ($tab === 'notifications')
-        <section class="card" x-data="pushDevice({ publicKey: @js($vapidKey) })">
+        <section class="card" x-data="pushDevice({ publicKey: @js($vapidKey), failedText: @js(__('notifications.messages.failed')) })">
             <h2 class="mb-1 flex items-center gap-2 font-semibold"><x-icon name="bell" :size="18" /> {{ __('notifications.device_title') }}</h2>
             <p class="mb-4 text-sm text-slate-500">{{ __('notifications.device_hint') }}</p>
             <template x-if="!supported">

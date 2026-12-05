@@ -37,6 +37,7 @@ return [
         'all_day_hint' => 'For all-day events, 9:00 counts as the start.',
     ],
     'messages' => [
+        'failed' => 'Notifications could not be turned on (:error).',
         'enabled' => 'Notifications turned on.',
         'disabled' => 'Notifications turned off on this device.',
         'test_sent' => 'Test notification sent.',

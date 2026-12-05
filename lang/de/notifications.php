@@ -37,6 +37,7 @@ return [
         'all_day_hint' => 'Bei ganztägigen Terminen gilt 9:00 Uhr als Beginn.',
     ],
     'messages' => [
+        'failed' => 'Benachrichtigungen konnten nicht aktiviert werden (:error).',
         'enabled' => 'Benachrichtigungen aktiviert.',
         'disabled' => 'Benachrichtigungen auf diesem Gerät deaktiviert.',
         'test_sent' => 'Test-Benachrichtigung gesendet.',
