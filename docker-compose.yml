@@ -1,0 +1,17 @@
+services:
+  familienkalender:
+    image: ghcr.io/newtox/familienkalender:latest
+    container_name: familienkalender
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8096:80"
+    environment:
+      APP_KEY: "base64:HIER_DEN_KEY_EINTRAGEN"
+      APP_URL: "https://kalender.newtox.de"
+      SESSION_SECURE_COOKIE: "true"
+      GOOGLE_MAPS_API_KEY: "HIER_DEN_GOOGLE_KEY_EINTRAGEN"
+      VAPID_SUBJECT: "mailto:justin.lys26@gmail.com"
+      ADMIN_EMAIL: "justin.lys26@gmail.com"
+      ADMIN_PASSWORD: "HIER_EIN_PASSWORT"
+    volumes:
+      - /docker_volumes/familienkalender:/var/www/html/storage
