@@ -90,7 +90,7 @@
                     <span class="size-2.5 rounded-full" :class="subscribed ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
                     <span x-text="subscribed ? @js(__('notifications.status_on')) : @js(__('notifications.status_off'))"></span>
                 </p>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap gap-3">
                     <button type="button" class="btn-primary" x-show="!subscribed" :disabled="busy" @click="enable()"><x-icon name="bell" :size="16" /> {{ __('notifications.enable') }}</button>
                     <button type="button" class="btn-secondary" x-show="subscribed" :disabled="busy" wire:click="sendTest">{{ __('notifications.test') }}</button>
                     <button type="button" class="btn-ghost" x-show="subscribed" :disabled="busy" @click="disable()"><x-icon name="bellOff" :size="16" /> {{ __('notifications.disable') }}</button>

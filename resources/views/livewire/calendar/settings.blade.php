@@ -138,7 +138,7 @@
                 <span x-show="copied" x-cloak class="flex items-center gap-2"><x-icon name="check" :size="16" /> {{ __('common.copied') }}</span>
             </button>
         </div>
-        <div class="mt-3 flex flex-wrap gap-2">
+        <div class="mt-3 flex flex-wrap gap-3">
             <a href="{{ $webcalUrl }}" class="btn-secondary text-xs">{{ __('calendars.open_in_app') }}</a>
             <a href="https://calendar.google.com/calendar/r?cid={{ urlencode($webcalUrl) }}" target="_blank" rel="noopener" class="btn-secondary text-xs">{{ __('calendars.add_to_google') }}</a>
             @if ($isOwner)

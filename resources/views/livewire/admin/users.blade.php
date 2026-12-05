@@ -114,7 +114,7 @@
                     <span class="text-sm font-medium">Admin</span>
                 </label>
             @endif
-            <div class="flex items-center gap-2 pt-1">
+            <div class="flex items-center gap-3 pt-1">
                 @if ($userId && $userId !== auth()->id())
                     <button type="button" class="btn-ghost text-red-600 dark:text-red-400" wire:click="delete({{ $userId }})" wire:confirm="{{ __('admin.delete_confirm', ['name' => $name]) }}"><x-icon name="trash" :size="16" /> {{ __('common.delete') }}</button>
                 @endif

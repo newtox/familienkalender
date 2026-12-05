@@ -150,13 +150,13 @@
             @if ($askScope)
                 <div class="rounded-2xl border border-brand-200 bg-brand-50 p-3 dark:border-brand-600/40 dark:bg-brand-600/10">
                     <p class="mb-2 text-sm font-medium">{{ __('events.recurring_question') }}</p>
-                    <div class="flex flex-wrap gap-2">
+                    <div class="flex flex-wrap gap-3">
                         <button type="button" class="btn-secondary" wire:click="save('single')">{{ __('events.only_this') }}</button>
                         <button type="button" class="btn-primary" wire:click="save('all')">{{ __('events.all_events') }}</button>
                     </div>
                 </div>
             @else
-                <div class="flex justify-end gap-2 pt-1">
+                <div class="flex justify-end gap-3 pt-1">
                     <button type="button" class="btn-ghost" @click="open = false">{{ __('common.cancel') }}</button>
                     <button type="submit" class="btn-primary min-w-28" wire:loading.attr="disabled">{{ __('common.save') }}</button>
                 </div>

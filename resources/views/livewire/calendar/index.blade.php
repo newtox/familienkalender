@@ -154,7 +154,7 @@
                     <div>
                         <div x-show="confirming" class="rounded-2xl border border-red-200 bg-red-50 p-3 dark:border-red-500/30 dark:bg-red-500/10">
                             <p class="mb-2 text-sm font-medium" x-text="detail.repeat !== 'none' ? @js(__('events.delete_recurring')) : @js(__('events.delete_confirm'))"></p>
-                            <div class="flex flex-wrap gap-2">
+                            <div class="flex flex-wrap gap-3">
                                 <template x-if="detail.repeat !== 'none'">
                                     <div class="contents">
                                         <button type="button" class="btn-secondary" @click="deleteDetail('single')">{{ __('events.only_this') }}</button>
@@ -168,7 +168,7 @@
                                 <button type="button" class="btn-ghost" @click="confirming = false">{{ __('common.cancel') }}</button>
                             </div>
                         </div>
-                        <div x-show="!confirming" class="flex gap-2 pt-1">
+                        <div x-show="!confirming" class="flex gap-3 pt-1">
                             <button type="button" class="btn-secondary flex-1" @click="confirming = true"><x-icon name="trash" :size="16" /> {{ __('common.delete') }}</button>
                             <button type="button" class="btn-primary flex-1" @click="editDetail()"><x-icon name="edit" :size="16" /> {{ __('common.edit') }}</button>
                         </div>

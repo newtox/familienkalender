@@ -153,7 +153,7 @@
                 <span class="label">{{ __('common.color') }}</span>
                 <x-color-picker :colors="$colors" model="color" />
             </div>
-            <div class="flex justify-end gap-2">
+            <div class="flex justify-end gap-3">
                 <button type="button" class="btn-ghost" @click="creating = false">{{ __('common.cancel') }}</button>
                 <button type="submit" class="btn-primary">{{ __('common.create') }}</button>
             </div>
