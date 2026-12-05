@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Calendar;
 use App\Models\CalendarMember;
+use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -93,7 +94,7 @@ class Sidebar extends Component
         return view('livewire.sidebar', [
             'calendars' => $calendars,
             'invitations' => $invitations,
-            'pendingCount' => $user->is_admin ? User::pending()->count() : 0,
+            'pendingCount' => $user->is_admin ? User::pending()->count() + PasswordResetRequest::pending()->count() : 0,
             'colors' => Calendar::COLORS,
         ]);
     }

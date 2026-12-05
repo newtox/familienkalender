@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
@@ -25,6 +26,21 @@ class Users extends Component
         $user->forceFill(['approved_at' => now()])->save();
 
         $this->dispatch('toast', message: __('admin.messages.approved', ['name' => $user->name]));
+    }
+
+    public function approveReset(int $resetId): void
+    {
+        $reset = PasswordResetRequest::active()->with('user')->findOrFail($resetId);
+        $reset->approve(auth()->user());
+
+        $this->dispatch('toast', message: __('admin.messages.reset_approved', ['name' => $reset->user->name]));
+    }
+
+    public function declineReset(int $resetId): void
+    {
+        PasswordResetRequest::findOrFail($resetId)->delete();
+
+        $this->dispatch('toast', message: __('admin.messages.request_declined'));
     }
 
     public function toggleAdmin(int $userId): void
@@ -80,6 +96,7 @@ class Users extends Component
         return view('livewire.admin.users', [
             'pending' => User::pending()->orderBy('created_at')->get(),
             'users' => User::approved()->orderBy('name')->get(),
+            'resets' => PasswordResetRequest::active()->with('user:id,name,email')->orderBy('created_at')->get(),
             'passwordUser' => $this->passwordUserId ? User::find($this->passwordUserId) : null,
         ])->title(__('menu.users'));
     }

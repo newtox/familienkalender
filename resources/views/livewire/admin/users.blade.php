@@ -26,6 +26,34 @@
         @endif
     </section>
 
+    @if ($resets->isNotEmpty())
+        <section class="card">
+            <h2 class="mb-1 flex items-center gap-2 font-semibold"><x-icon name="key" :size="18" /> {{ __('admin.password_requests') }}</h2>
+            <p class="text-sm text-slate-500">{{ __('admin.password_requests_hint') }}</p>
+            <ul class="mt-3 divide-y divide-slate-100 dark:divide-slate-800">
+                @foreach ($resets as $reset)
+                    <li wire:key="reset-{{ $reset->id }}" class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+                        <div class="min-w-0 flex-1 basis-full sm:basis-0">
+                            <p class="truncate font-medium">{{ $reset->user->name }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ $reset->user->email }} · {{ $reset->device() }} · {{ $reset->created_at->translatedFormat('j. M Y, H:i') }}</p>
+                        </div>
+                        @if ($reset->isApproved())
+                            <div class="flex w-full items-center justify-between gap-2 sm:w-auto">
+                                <span class="text-xs font-semibold text-emerald-600">{{ __('admin.approved_until', ['time' => $reset->expires_at->translatedFormat('j. M Y, H:i')]) }}</span>
+                                <button type="button" class="btn-ghost px-3 py-1.5 text-xs" wire:click="declineReset({{ $reset->id }})">{{ __('admin.revoke') }}</button>
+                            </div>
+                        @else
+                            <div class="flex gap-2">
+                                <button type="button" class="btn-secondary px-3 py-1.5" wire:click="declineReset({{ $reset->id }})">{{ __('common.decline') }}</button>
+                                <button type="button" class="btn-primary px-3 py-1.5" wire:click="approveReset({{ $reset->id }})" wire:confirm="{{ __('admin.approve_reset_confirm', ['name' => $reset->user->name]) }}"><x-icon name="check" :size="16" /> {{ __('common.approve') }}</button>
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
     <section class="card">
         <h2 class="mb-3 font-semibold">{{ __('admin.all_users') }}</h2>
         <ul class="divide-y divide-slate-100 dark:divide-slate-800">

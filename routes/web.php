@@ -4,9 +4,11 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\IcsController;
 use App\Livewire\Admin\Users as AdminUsers;
+use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Pending;
 use App\Livewire\Auth\Register;
+use App\Livewire\Auth\ResetStatus;
 use App\Livewire\Calendar\Index as CalendarIndex;
 use App\Livewire\Calendar\Settings as CalendarSettings;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +19,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', Login::class)->name('login');
     Route::get('/register', Register::class)->name('register');
     Route::get('/pending', Pending::class)->name('pending');
+    Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
+    Route::get('/forgot-password/status', ResetStatus::class)->name('password.status');
 });
 
 Route::middleware(['auth', 'approved'])->group(function () {

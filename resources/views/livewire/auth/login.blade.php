@@ -12,7 +12,10 @@
             @error('email') <p class="error">{{ $message }}</p> @enderror
         </div>
         <div>
-            <label class="label" for="password">{{ __('common.password') }}</label>
+            <div class="flex items-baseline justify-between">
+                <label class="label" for="password">{{ __('common.password') }}</label>
+                <a href="{{ route('password.request') }}" wire:navigate class="text-xs font-medium text-brand-600 hover:underline">{{ __('auth_pages.forgot_link') }}</a>
+            </div>
             <input id="password" wire:model="password" type="password" class="input" autocomplete="current-password" required />
             @error('password') <p class="error">{{ $message }}</p> @enderror
         </div>
