@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#1f1f1f">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,15 +31,15 @@
         var root = document.documentElement, theme = root.dataset.theme, accent = root.dataset.accent;
         try {
             theme = theme || localStorage.getItem('fk:theme') || 'system';
-            accent = accent || localStorage.getItem('fk:accent') || 'blue';
+            accent = accent || localStorage.getItem('fk:accent') || 'neutral';
         } catch (e) {
             theme = theme || 'system';
-            accent = accent || 'blue';
+            accent = accent || 'neutral';
         }
         var dark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         root.classList.toggle('dark', dark);
         root.dataset.accent = accent;
-        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#020617' : '#ffffff');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#1e1f20' : '#f8f9fa');
     })();
 </script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

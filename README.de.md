@@ -18,8 +18,9 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Konten mit Admin-Freigabe:** Jeder kann sich registrieren, sich aber erst anmelden, wenn ein Admin das Konto freigegeben hat. Das erste registrierte Konto wird automatisch Admin
 - **Mehrere Kalender pro Person**, jeder mit eigener Farbe, z. B. Familie, Geburtstage, Müllabfuhr
 - **Teilen wie bei Google Kalender:** Registrierte Nutzer als *Bearbeiter* (Termine anlegen und ändern) oder *Leser* (nur ansehen) einladen. Einladungen erscheinen in der App und können angenommen oder abgelehnt werden. Jedes Mitglied kann für einen geteilten Kalender eine eigene Farbe wählen und ihn ausblenden
-- **Ansichten:** Monat, Woche, Tag und Terminliste (nächste 31 Tage). Wischen nach links/rechts wechselt den Zeitraum
-- **Termine** ganztägig oder mit Uhrzeit, auch über mehrere Tage, mit Beschreibung (Links sind anklickbar) und Drag & Drop
+- **Ansichten:** Monat, Woche, Tag und Terminliste (nächste 31 Tage) in schlichtem Schwarz-Weiß, mit Mini-Kalender in der Seitenleiste. Wischen nach links/rechts wechselt den Zeitraum
+- **Termine** ganztägig oder mit Uhrzeit, auch über mehrere Tage, mit Beschreibung (Links sind anklickbar), optional eigener Farbe und Drag & Drop
+- **Farben pro Person:** Jeder kann sich eine eigene Farbe aussuchen. In geteilten Kalendern erscheinen die Termine einer Person bei allen in ihrer Farbe, z. B. du Orange, Papa Grün und Mama Pink
 - **Wiederkehrende Termine:** täglich, wöchentlich, monatlich, jährlich, alle *n* Tage/Wochen/…, optional bis zu einem Datum. Nur einen Termin oder die ganze Serie bearbeiten, einen, die folgenden oder alle löschen
 - **Orte über Google Maps:** Orts- und Adresssuche beim Tippen (Places API), Kartenvorschau im Termin, Buttons für Route und Google Maps
 - **Push-Benachrichtigungen:** pro Gerät einschalten. Pro Kalender wählst du eine Standard-Erinnerung (zu Beginn bis eine Woche vorher) und ob du bei neuen, geänderten oder gelöschten Terminen durch andere benachrichtigt wirst. Jeder Termin kann eine eigene Erinnerung bekommen, und Einladungen benachrichtigen die eingeladene Person
@@ -28,7 +29,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch.
 - **Passwort vergessen ohne E-Mail:** Auf der Anmeldeseite eine Anfrage stellen, ein Admin gibt sie frei, danach trägst du auf demselben Gerät selbst ein neues Passwort ein (24 Stunden gültig)
 - **Installierbare PWA** mit App-Icon, Vollbildmodus, Shortcut „Neuer Termin“ und Offline-Seite
 - **Admin-Bereich:** Registrierungen und Passwort-Anfragen freigeben oder ablehnen, Admins ernennen, Passwörter setzen, Nutzer löschen
-- **Einstellungen** mit Tabs für Konto (Name, E-Mail), Passwort, Benachrichtigungen, Sprache (Deutsch/Englisch) und Darstellung (Design System, Hell oder Dunkel plus Akzentfarbe), pro Nutzer gespeichert
+- **Einstellungen** mit Tabs für Konto (Name, E-Mail), Passwort, Benachrichtigungen, Sprache (Deutsch/Englisch) und Darstellung (Design System, Hell oder Dunkel plus Akzentfarbe, standardmäßig Schwarz-Weiß), pro Nutzer gespeichert
 
 ## Stack
 

@@ -15,71 +15,78 @@
     ];
 @endphp
 <div
-    class="flex h-full min-h-0 flex-col bg-white dark:bg-slate-950"
+    class="flex h-full min-h-0 flex-col"
     x-data="calendar({ locale: @js(app()->getLocale()), strings: @js($strings), routes: { events: @js(route('events.index')), move: @js(route('events.move', '__ID__')) } })"
     @events-changed.window="refetch()"
+    @calendar-goto.window="goto($event.detail.date)"
+    @new-event.window="openForm({ start: defaultStart() })"
     @calendars-changed.window="refetch()"
 >
-    <header class="safe-top border-b border-slate-200 dark:border-slate-800">
-        <div class="flex h-14 items-center gap-0.5 px-1.5 sm:gap-1 sm:px-3">
-            <button type="button" class="icon-btn relative lg:hidden" aria-label="{{ __('common.menu') }}" @click="drawer = true">
-                <x-icon name="menu" />
-            </button>
-            <button type="button" class="btn-secondary hidden px-3 py-1.5 sm:inline-flex" @click="calendar.today()">{{ __('calendar.today') }}</button>
-            <button type="button" class="icon-btn hidden sm:inline-flex" aria-label="{{ __('calendar.previous') }}" @click="calendar.prev()"><x-icon name="left" /></button>
-            <button type="button" class="icon-btn hidden sm:inline-flex" aria-label="{{ __('calendar.next') }}" @click="calendar.next()"><x-icon name="right" /></button>
-            <h1 class="min-w-0 flex-1 truncate px-1 text-base font-semibold capitalize sm:text-xl" x-text="title"></h1>
-            <button type="button" class="icon-btn sm:hidden" aria-label="{{ __('calendar.today') }}" @click="calendar.today()"><x-icon name="today" /></button>
-            <div x-data="{ searching: false }" @close-search.window="searching = false">
-                <button type="button" class="icon-btn" aria-label="{{ __('common.search') }}" @click="searching = true; $wire.set('search', '')"><x-icon name="search" /></button>
-                <x-sheet show="searching" close="searching = false" :title="__('calendar.search_title')">
-                    <div class="relative mb-3">
-                        <x-icon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
-                        <input wire:model.live.debounce.300ms="search" type="search" class="input pl-10" placeholder="{{ __('calendar.search_placeholder') }}" x-init="$watch('searching', v => v && $nextTick(() => $el.focus()))" />
-                    </div>
-                    @if (mb_strlen(trim($search)) >= 2 && empty($results))
-                        <p class="py-6 text-center text-sm text-slate-500">{{ __('common.nothing_found') }}</p>
-                    @endif
-                    <ul class="divide-y divide-slate-100 dark:divide-slate-800">
-                        @foreach ($results as $result)
-                            <li wire:key="result-{{ $result['id'] }}">
-                                <button type="button" class="flex w-full items-start gap-3 py-3 text-left" @click="showResult(@js($result))">
-                                    <span class="mt-1.5 size-2.5 shrink-0 rounded-full" style="background: {{ $result['color'] }}"></span>
-                                    <span class="min-w-0">
-                                        <span class="block truncate font-medium">{{ $result['title'] }}</span>
-                                        <span class="block truncate text-xs text-slate-500">
-                                            <span x-text="resultDate(@js($result))"></span>@if ($result['extendedProps']['location_name']) · {{ $result['extendedProps']['location_name'] }}@endif
-                                        </span>
-                                    </span>
-                                </button>
-                            </li>
-                        @endforeach
-                    </ul>
-                </x-sheet>
-            </div>
-            <div class="relative">
-                <button type="button" class="btn-ghost gap-1 px-2.5 py-1.5 sm:border sm:border-slate-300 sm:dark:border-slate-700" @click="viewMenu = !viewMenu">
-                    <span x-text="@js($views)[currentView] ?? ''"></span>
-                    <x-icon name="chevronDown" :size="16" />
-                </button>
-                <div x-show="viewMenu" x-cloak class="fixed inset-0 z-30" @click="viewMenu = false"></div>
-                <div x-show="viewMenu" x-cloak x-transition class="absolute right-0 z-40 mt-1 w-40 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl dark:border-slate-700 dark:bg-slate-800">
-                    @foreach ($views as $id => $label)
-                        <button type="button" class="block w-full px-4 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700" :class="{ 'font-semibold text-brand-600': currentView === '{{ $id }}' }" @click="changeView('{{ $id }}')">{{ $label }}</button>
-                    @endforeach
+    <x-topbar>
+        <button type="button" class="btn-secondary hidden px-5 py-2 sm:inline-flex" @click="calendar.today()">{{ __('calendar.today') }}</button>
+        <div class="hidden items-center sm:flex">
+            <button type="button" class="icon-btn" aria-label="{{ __('calendar.previous') }}" @click="calendar.prev()"><x-icon name="left" /></button>
+            <button type="button" class="icon-btn" aria-label="{{ __('calendar.next') }}" @click="calendar.next()"><x-icon name="right" /></button>
+        </div>
+        <h1 class="min-w-0 flex-1 truncate px-1 text-lg font-normal capitalize sm:text-[1.375rem]" x-text="title"></h1>
+        <button type="button" class="icon-btn sm:hidden" aria-label="{{ __('calendar.today') }}" @click="calendar.today()"><x-icon name="today" /></button>
+        <div x-data="{ searching: false }" @close-search.window="searching = false">
+            <button type="button" class="icon-btn" aria-label="{{ __('common.search') }}" @click="searching = true; $wire.set('search', '')"><x-icon name="search" /></button>
+            <x-sheet show="searching" close="searching = false" :title="__('calendar.search_title')">
+                <div class="relative mb-3">
+                    <x-icon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
+                    <input wire:model.live.debounce.300ms="search" type="search" class="input pl-10" placeholder="{{ __('calendar.search_placeholder') }}" x-init="$watch('searching', v => v && $nextTick(() => $el.focus()))" />
                 </div>
+                @if (mb_strlen(trim($search)) >= 2 && empty($results))
+                    <p class="py-6 text-center text-sm text-slate-500">{{ __('common.nothing_found') }}</p>
+                @endif
+                <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+                    @foreach ($results as $result)
+                        <li wire:key="result-{{ $result['id'] }}">
+                            <button type="button" class="flex w-full items-start gap-3 py-3 text-left" @click="showResult(@js($result))">
+                                <span class="mt-1.5 size-2.5 shrink-0 rounded-full" style="background: {{ $result['color'] }}"></span>
+                                <span class="min-w-0">
+                                    <span class="block truncate font-medium">{{ $result['title'] }}</span>
+                                    <span class="block truncate text-xs text-slate-500">
+                                        <span x-text="resultDate(@js($result))"></span>@if ($result['extendedProps']['location_name']) · {{ $result['extendedProps']['location_name'] }}@endif
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    @endforeach
+                </ul>
+            </x-sheet>
+        </div>
+        <div class="relative">
+            <button type="button" class="btn-ghost gap-1 px-3 py-2 sm:border sm:border-slate-300 sm:dark:border-slate-600" @click="viewMenu = !viewMenu">
+                <span x-text="@js($views)[currentView] ?? ''"></span>
+                <x-icon name="chevronDown" :size="16" />
+            </button>
+            <div x-show="viewMenu" x-cloak class="fixed inset-0 z-30" @click="viewMenu = false"></div>
+            <div x-show="viewMenu" x-cloak x-transition class="absolute right-0 z-40 mt-1 w-44 overflow-hidden rounded-xl bg-white py-2 shadow-xl ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700">
+                @foreach ($views as $id => $label)
+                    <button type="button" class="block w-full px-4 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700" :class="{ 'bg-slate-100 font-medium dark:bg-slate-700': currentView === '{{ $id }}' }" @click="changeView('{{ $id }}')">{{ $label }}</button>
+                @endforeach
             </div>
         </div>
-    </header>
+        <a href="{{ route('settings') }}" wire:navigate class="icon-btn hidden sm:inline-flex" aria-label="{{ __('menu.settings') }}"><x-icon name="settings" /></a>
+        <a href="{{ route('settings') }}" wire:navigate class="ml-1 hidden size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold lg:flex {{ auth()->user()->color ? 'text-white' : 'bg-brand-600 text-brand-fg' }}" @if (auth()->user()->color) style="background: {{ auth()->user()->color }}" @endif title="{{ auth()->user()->name }}">{{ mb_strtoupper(mb_substr(auth()->user()->name, 0, 1)) }}</a>
+    </x-topbar>
 
-    <div class="relative min-h-0 flex-1 p-1 sm:p-3" wire:ignore @touchstart.passive="onTouchStart($event)" @touchend.passive="onTouchEnd($event)">
-        <div x-ref="calendar" class="h-full"></div>
+    <div class="flex min-h-0 flex-1">
+        <x-desktop-sidebar />
+        <div class="relative min-w-0 flex-1 lg:pr-3 lg:pb-3">
+            <div class="h-full overflow-hidden bg-white p-1 sm:p-2 lg:rounded-3xl dark:bg-slate-950" wire:ignore @touchstart.passive="onTouchStart($event)" @touchend.passive="onTouchEnd($event)">
+                <div x-ref="calendar" class="h-full"></div>
+            </div>
+        </div>
     </div>
+
 
     @if ($canCreate)
         <button
             type="button"
-            class="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 flex size-15 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700 active:scale-95 sm:right-8 sm:bottom-8"
+            class="fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-30 flex size-15 items-center justify-center rounded-2xl bg-white text-slate-800 shadow-lg ring-1 ring-slate-200 transition hover:bg-slate-50 active:scale-95 sm:right-8 sm:bottom-8 lg:hidden dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700 dark:hover:bg-slate-700"
             aria-label="{{ __('calendar.new_event') }}"
             @click="openForm({ start: defaultStart() })"
         >

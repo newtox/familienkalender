@@ -10,6 +10,34 @@
 
 @theme {
     --font-sans: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+    --color-slate-50: #f8f9fa;
+    --color-slate-100: #f1f3f4;
+    --color-slate-200: #e3e3e3;
+    --color-slate-300: #c7c7c7;
+    --color-slate-400: #9aa0a6;
+    --color-slate-500: #80868b;
+    --color-slate-600: #5f6368;
+    --color-slate-700: #444746;
+    --color-slate-800: #2d2e30;
+    --color-slate-900: #1e1f20;
+    --color-slate-950: #131314;
+    --color-brand-50: #f1f3f4;
+    --color-brand-100: #e8eaed;
+    --color-brand-200: #c7c7c7;
+    --color-brand-500: #444746;
+    --color-brand-600: #1f1f1f;
+    --color-brand-700: #000000;
+    --color-brand-fg: #ffffff;
+}
+
+html.dark[data-accent='neutral'] {
+    --color-brand-500: #c4c7c5;
+    --color-brand-600: #e3e3e3;
+    --color-brand-700: #ffffff;
+    --color-brand-fg: #131314;
+}
+
+[data-accent='blue'] {
     --color-brand-50: #eff6ff;
     --color-brand-100: #dbeafe;
     --color-brand-200: #bfdbfe;
@@ -75,12 +103,12 @@
 @layer base {
     html {
         -webkit-tap-highlight-color: transparent;
-        background-color: var(--color-white);
+        background-color: var(--color-slate-50);
         color: var(--color-slate-900);
     }
 
     html.dark {
-        background-color: var(--color-slate-950);
+        background-color: var(--color-slate-900);
         color: var(--color-slate-100);
         color-scheme: dark;
     }
@@ -97,7 +125,7 @@
 }
 
 @utility input {
-    @apply block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/25 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 placeholder-slate-400 outline-none transition focus:border-brand-600 focus:ring-1 focus:ring-brand-600 sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100;
 }
 
 @utility label {
@@ -105,15 +133,15 @@
 }
 
 @utility btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition select-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition select-none disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 @utility btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-700;
+    @apply btn bg-brand-600 text-brand-fg shadow-sm hover:bg-brand-700 active:bg-brand-700;
 }
 
 @utility btn-secondary {
-    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800;
+    @apply btn border border-slate-300 bg-transparent text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800;
 }
 
 @utility btn-ghost {
@@ -129,7 +157,7 @@
 }
 
 @utility card {
-    @apply rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-slate-800 dark:bg-slate-900;
+    @apply rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 dark:border-transparent dark:bg-slate-950;
 }
 
 @utility error {
@@ -152,7 +180,7 @@
     --fc-classic-background-event-opacity: 15%;
     --fc-classic-background-event-foreground-opacity: 50%;
     --fc-classic-highlight: color-mix(in srgb, var(--color-brand-500) 15%, transparent);
-    --fc-classic-today: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+    --fc-classic-today: transparent;
     --fc-classic-now: var(--color-red-500);
     --fc-classic-small-dot-width: 8px;
     --fc-classic-large-dot-width: 10px;
@@ -165,6 +193,7 @@
     --fc-classic-muted-foreground: var(--color-slate-500);
     --fc-classic-border: var(--color-slate-200);
     --fc-classic-strong-border: var(--color-slate-300);
+    --fc-classic-now: #ea4335;
 }
 
 .dark {
@@ -179,8 +208,61 @@
     --fc-classic-foreground: var(--color-slate-100);
     --fc-classic-faint-foreground: var(--color-slate-600);
     --fc-classic-muted-foreground: var(--color-slate-400);
-    --fc-classic-border: var(--color-slate-800);
-    --fc-classic-strong-border: var(--color-slate-700);
+    --fc-classic-border: #2f3033;
+    --fc-classic-strong-border: #3c4043;
+}
+
+@layer components {
+    .fk-dh-weekday {
+        display: block;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        color: var(--color-slate-600);
+    }
+
+    .dark .fk-dh-weekday {
+        color: var(--color-slate-400);
+    }
+
+    .fk-dh-day {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        margin: 0.125rem auto 0.25rem;
+        border-radius: 9999px;
+        font-size: 1.5rem;
+        font-weight: 400;
+        line-height: 1;
+    }
+
+    .fk-dh-day.is-today,
+    .fk-day-number.is-today {
+        background: var(--color-brand-600);
+        color: var(--color-brand-fg);
+    }
+
+    .fk-day-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 1.5rem;
+        height: 1.5rem;
+        padding: 0 0.25rem;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    @media (max-width: 640px) {
+        .fk-dh-day {
+            width: 2rem;
+            height: 2rem;
+            font-size: 1.05rem;
+        }
+    }
 }
 
 [x-cloak] {

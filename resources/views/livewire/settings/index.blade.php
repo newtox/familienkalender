@@ -1,5 +1,5 @@
 @php
-    $accentColors = ['blue' => '#2563eb', 'green' => '#059669', 'red' => '#e11d48', 'orange' => '#ea580c', 'purple' => '#7c3aed', 'pink' => '#db2777', 'teal' => '#0d9488'];
+    $accentColors = ['neutral' => 'linear-gradient(135deg, #1f1f1f 50%, #e3e3e3 50%)', 'blue' => '#2563eb', 'green' => '#059669', 'red' => '#e11d48', 'orange' => '#ea580c', 'purple' => '#7c3aed', 'pink' => '#db2777', 'teal' => '#0d9488'];
 @endphp
 <div class="space-y-4">
     <nav class="grid grid-cols-5 gap-1 rounded-2xl bg-white p-1 sm:flex sm:w-fit sm:rounded-full dark:bg-slate-900" aria-label="{{ __('settings.title') }}">
@@ -9,7 +9,7 @@
                 wire:navigate
                 @class([
                     'flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-medium transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-4 sm:text-sm',
-                    'bg-brand-600 text-white shadow-sm' => $tab === $id,
+                    'bg-brand-600 text-brand-fg shadow-sm' => $tab === $id,
                     'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' => $tab !== $id,
                 ])
             >
@@ -225,7 +225,7 @@
                         title="{{ __('settings.accents.'.$accent) }}"
                     >
                         @if ($user->accent === $accent)
-                            <x-icon name="check" :size="20" class="text-white" />
+                            <x-icon name="check" :size="20" class="text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.8)]" />
                         @endif
                     </button>
                 @endforeach

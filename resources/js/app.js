@@ -5,6 +5,7 @@ import sheet from './components/sheet';
 import calendar from './components/calendar';
 import placeInput from './components/place-input';
 import pushDevice from './components/push-device';
+import miniCalendar from './components/mini-calendar';
 import { mapsDirectionsUrl, mapsEmbedUrl, mapsSearchUrl } from './lib/google';
 
 function syncTheme() {
@@ -25,6 +26,7 @@ Alpine.data('sheet', sheet);
 Alpine.data('calendar', calendar);
 Alpine.data('placeInput', placeInput);
 Alpine.data('pushDevice', pushDevice);
+Alpine.data('miniCalendar', miniCalendar);
 
 window.maps = { searchUrl: mapsSearchUrl, directionsUrl: mapsDirectionsUrl, embedUrl: mapsEmbedUrl };
 

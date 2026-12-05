@@ -19,7 +19,7 @@ class User extends Authenticatable
 
     public const THEMES = ['system', 'light', 'dark'];
 
-    public const ACCENTS = ['blue', 'green', 'red', 'orange', 'purple', 'pink', 'teal'];
+    public const ACCENTS = ['neutral', 'blue', 'green', 'red', 'orange', 'purple', 'pink', 'teal'];
 
     protected function casts(): array
     {

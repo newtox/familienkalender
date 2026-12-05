@@ -33,10 +33,15 @@ export default ({ locale, strings, routes }) => ({
         const mobile = window.matchMedia('(max-width: 640px)').matches;
         const stored = localStorage.getItem('fk:view');
         const initialView = VIEWS.includes(stored) ? stored : mobile ? 'dayGridMonth' : 'timeGridWeek';
+        const params = new URLSearchParams(window.location.search);
+        const initialDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') ?? '') ? params.get('date') : undefined;
+        const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+        const shortWeekday = (date) => weekday.format(date).replace('.', '').toUpperCase();
 
         this.calendar = new Calendar(this.$refs.calendar, {
             plugins: [dayGrid.default, timeGrid.default, list.default, interaction.default, classicTheme.default],
             initialView,
+            initialDate,
             locales: [de.default, enGb.default],
             locale: locale === 'en' ? 'en-gb' : 'de',
             headerToolbar: false,
@@ -52,6 +57,14 @@ export default ({ locale, strings, routes }) => ({
             longPressDelay: 400,
             scrollTime: '07:00:00',
             eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+            slotHeaderFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
+            dayHeaderContent: (arg) => {
+                if (arg.view.type.startsWith('list')) return true;
+                const name = `<span class="fk-dh-weekday">${shortWeekday(arg.date)}</span>`;
+                if (arg.view.type === 'dayGridMonth') return { html: name };
+                return { html: `${name}<span class="fk-dh-day${arg.isToday ? ' is-today' : ''}">${arg.date.getDate()}</span>` };
+            },
+            dayCellTopContent: (arg) => ({ html: `<span class="fk-day-number${arg.isToday ? ' is-today' : ''}">${arg.dayNumberText.replace('.', '')}</span>` }),
             allDayText: strings.allDay,
             noEventsText: strings.noEvents,
             views: {
@@ -66,6 +79,11 @@ export default ({ locale, strings, routes }) => ({
             datesSet: (info) => {
                 this.title = info.view.title;
                 this.currentView = info.view.type;
+                window.dispatchEvent(
+                    new CustomEvent('calendar-dates', {
+                        detail: { start: toDateString(info.view.currentStart), end: toDateString(info.view.currentEnd), current: toDateString(this.calendar?.getDate() ?? info.view.currentStart) },
+                    }),
+                );
             },
             dateClick: (info) => {
                 if (info.view.type === 'dayGridMonth') this.changeView('timeGridDay', info.date);
@@ -85,10 +103,12 @@ export default ({ locale, strings, routes }) => ({
 
         this.calendar.render();
 
-        if (new URLSearchParams(window.location.search).get('new') === '1') {
-            this.openForm({ start: this.local(nextFullHour()) });
-            window.history.replaceState({}, '', window.location.pathname);
-        }
+        if (params.get('new') === '1') this.openForm({ start: this.local(nextFullHour()) });
+        if (params.has('new') || params.has('date')) window.history.replaceState({}, '', window.location.pathname);
+    },
+
+    goto(date) {
+        this.calendar?.gotoDate(parseLocal(date));
     },
 
     destroy() {

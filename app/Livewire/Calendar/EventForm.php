@@ -180,11 +180,20 @@ class EventForm extends Component
 
     private function calendars()
     {
-        return auth()->user()->acceptedCalendars()
+        $user = auth()->user();
+
+        return $user->acceptedCalendars()
             ->wherePivotIn('role', ['owner', 'editor'])
+            ->withCount(['members as accepted_members_count' => fn ($q) => $q->where('calendar_user.status', 'accepted')])
             ->orderBy('name')
             ->get()
-            ->map(fn ($c) => (object) ['id' => $c->id, 'name' => $c->name, 'color' => $c->pivot->color ?? $c->color, 'remind_minutes' => $c->pivot->remind_minutes]);
+            ->map(fn ($c) => (object) [
+                'id' => $c->id,
+                'name' => $c->name,
+                'color' => $c->pivot->color ?? $c->color,
+                'auto_color' => ($c->member_colors && $c->accepted_members_count > 1 && $user->color) ? $user->color : ($c->pivot->color ?? $c->color),
+                'remind_minutes' => $c->pivot->remind_minutes,
+            ]);
     }
 
     private function rememberDuration(): void

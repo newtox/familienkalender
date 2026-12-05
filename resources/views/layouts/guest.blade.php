@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     <body class="antialiased">
-        <div class="safe-top flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-950">
+        <div class="safe-top flex min-h-dvh flex-col bg-slate-50 dark:bg-slate-900">
             <main class="flex flex-1 flex-col items-center justify-center px-4 py-10">
                 <div class="mb-6 flex flex-col items-center gap-3 text-center">
                     <x-app-logo class="size-14" />

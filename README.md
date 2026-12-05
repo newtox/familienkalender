@@ -18,8 +18,9 @@ The interface is available in German and English.
 - **Accounts with admin approval:** anyone can register, but can only sign in once an admin has approved the account. The first registered account automatically becomes admin
 - **Multiple calendars per person**, each with its own colour, e.g. family, birthdays, waste collection
 - **Sharing like Google Calendar:** invite registered users as *editor* (add and change events) or *viewer* (read only). Invitations show up in the app and can be accepted or declined. Every member can pick their own colour for a shared calendar and hide it
-- **Views:** month, week, day and agenda (next 31 days). Swipe left/right to change the period
-- **Events** with all-day option, multi-day events, description (links are clickable) and drag & drop
+- **Views:** month, week, day and agenda (next 31 days) in a clean black and white look, with a mini calendar in the sidebar. Swipe left/right to change the period
+- **Events** with all-day option, multi-day events, description (links are clickable), an optional own color and drag & drop
+- **Person colors:** everyone can pick their own color. In shared calendars each person's events show up in that color for everyone, e.g. you orange, dad green and mum pink
 - **Recurring events:** daily, weekly, monthly, yearly, every *n* days/weeks/…, optionally until a date. Edit only one occurrence or the whole series, delete one, the following or all
 - **Locations via Google Maps:** place and address search while typing (Places API), map preview in the event, buttons for directions and Google Maps
 - **Push notifications:** turn them on per device. Per calendar you choose a default reminder (at start up to one week before) and whether you want to be notified about new, changed or deleted events by others. Every event can have its own reminder, and invitations notify the invited person
@@ -28,7 +29,7 @@ The interface is available in German and English.
 - **Forgot password without email:** request a reset on the sign-in page, an admin approves it, then you set a new password yourself on the same device (valid for 24 hours)
 - **Installable PWA** with app icon, standalone mode, shortcut "New event" and offline page
 - **Admin area:** approve or reject registrations and password requests, make admins, set passwords, delete users
-- **Settings** with tabs for account (name, email), password, notifications, language (German/English) and appearance (system, light or dark theme plus accent colour), saved per user
+- **Settings** with tabs for account (name, email), password, notifications, language (German/English) and appearance (system, light or dark theme plus an accent colour, black and white by default), saved per user
 
 ## Stack
 

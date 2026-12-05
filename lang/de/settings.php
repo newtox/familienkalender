@@ -34,6 +34,7 @@ return [
         'dark' => 'Dunkel',
     ],
     'accents' => [
+        'neutral' => 'Schwarz-Weiß',
         'blue' => 'Blau',
         'green' => 'Grün',
         'red' => 'Rot',

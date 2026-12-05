@@ -1,5 +1,5 @@
 const media = window.matchMedia('(prefers-color-scheme: dark)');
-let current = { theme: 'system', accent: 'blue' };
+let current = { theme: 'system', accent: 'neutral' };
 
 function read(key, fallback) {
     try {
@@ -20,13 +20,13 @@ function paint() {
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
     root.dataset.accent = current.accent;
-    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', dark ? '#020617' : '#ffffff'));
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute('content', dark ? '#1e1f20' : '#f8f9fa'));
 }
 
 export function applyTheme(theme, accent) {
     current = {
         theme: theme ?? read('fk:theme', 'system'),
-        accent: accent ?? read('fk:accent', 'blue'),
+        accent: accent ?? read('fk:accent', 'neutral'),
     };
     write('fk:theme', current.theme);
     write('fk:accent', current.accent);

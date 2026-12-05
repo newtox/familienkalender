@@ -25,7 +25,7 @@
 
             <div>
                 <p class="label flex items-center gap-2"><x-icon name="palette" :size="16" class="text-slate-500" /> {{ __('events.color') }}</p>
-                <x-color-picker :colors="$colors" model="color" :default-label="__('events.color_auto')" :default-color="$calendars->firstWhere('id', $calendar_id)?->color" />
+                <x-color-picker :colors="$colors" model="color" :default-label="__('events.color_auto')" :default-color="$calendars->firstWhere('id', $calendar_id)?->auto_color" />
                 @error('color') <p class="error">{{ $message }}</p> @enderror
             </div>
 
