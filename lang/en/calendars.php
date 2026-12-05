@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'member_colors' => 'Show events in the color of the person',
+    'member_colors_hint' => 'Events of people who picked their own color in the settings show up in that color for everyone. Applies once more than one person is in the calendar.',
     'personal' => 'Personal',
     'general' => 'General',
     'members' => 'Members',

@@ -18,7 +18,9 @@ class Calendar extends Model
         '#db2777', '#0891b2', '#65a30d', '#ea580c', '#475569',
     ];
 
-    protected $fillable = ['name', 'color', 'description'];
+    protected $fillable = ['name', 'color', 'member_colors', 'description'];
+
+    protected $casts = ['member_colors' => 'boolean'];
 
     protected $hidden = ['ics_token'];
 

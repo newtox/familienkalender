@@ -75,6 +75,32 @@ class EventTest extends TestCase
         $this->assertNull($items['Normal']['extendedProps']['event_color']);
     }
 
+    public function test_shared_calendars_use_the_color_of_the_person(): void
+    {
+        $me = User::factory()->create();
+        $dad = User::factory()->create();
+        $me->forceFill(['color' => '#ea580c'])->save();
+        $dad->forceFill(['color' => '#16a34a'])->save();
+        $family = $this->calendarFor($me);
+        $this->addMember($family, $dad, CalendarMember::EDITOR);
+        $personal = $this->calendarFor($me);
+
+        $this->form($me, $family->id, ['title' => 'Meins'])->call('save');
+        $this->form($dad, $family->id, ['title' => 'Papas'])->call('save');
+        $this->form($dad, $family->id, ['title' => 'Eigene Farbe', 'color' => '#123456'])->call('save');
+        $this->form($me, $personal->id, ['title' => 'Privat'])->call('save');
+
+        $items = collect($this->feed($me, '2026-12-07', '2026-12-09'))->keyBy('title');
+        $this->assertSame('#ea580c', $items['Meins']['color']);
+        $this->assertSame('#16a34a', $items['Papas']['color']);
+        $this->assertSame('#123456', $items['Eigene Farbe']['color']);
+        $this->assertSame($personal->color, $items['Privat']['color']);
+
+        $family->update(['member_colors' => false]);
+        $items = collect($this->feed($me, '2026-12-07', '2026-12-09'))->keyBy('title');
+        $this->assertSame($family->color, $items['Papas']['color']);
+    }
+
     public function test_viewer_cannot_create_events(): void
     {
         $owner = User::factory()->create();

@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'member_colors' => 'Termine in der Farbe der Person anzeigen',
+    'member_colors_hint' => 'Wer in den Einstellungen eine eigene Farbe gewählt hat, dessen Termine erscheinen bei allen in dieser Farbe. Gilt, sobald mehr als eine Person im Kalender ist.',
     'personal' => 'Persönlich',
     'general' => 'Allgemein',
     'members' => 'Mitglieder',

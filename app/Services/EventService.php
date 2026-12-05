@@ -168,12 +168,12 @@ class EventService
 
     public function feed(User $user, CarbonImmutable $from, CarbonImmutable $to): array
     {
-        $calendars = $user->acceptedCalendars()->wherePivot('visible', true)->get()->keyBy('id');
+        $calendars = $this->withMemberCount($user->acceptedCalendars()->wherePivot('visible', true))->get()->keyBy('id');
 
         $events = Event::query()
             ->whereIn('calendar_id', $calendars->keys())
             ->overlapping($from, $to)
-            ->with('creator:id,name')
+            ->with('creator:id,name,color')
             ->get();
 
         $items = [];
@@ -193,7 +193,7 @@ class EventService
             return [];
         }
 
-        $calendars = $user->acceptedCalendars()->get()->keyBy('id');
+        $calendars = $this->withMemberCount($user->acceptedCalendars())->get()->keyBy('id');
         $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
 
         return Event::query()
@@ -201,7 +201,7 @@ class EventService
             ->where(fn ($q) => $q->where('title', 'like', $like)
                 ->orWhere('description', 'like', $like)
                 ->orWhere('location_name', 'like', $like))
-            ->with('creator:id,name')
+            ->with('creator:id,name,color')
             ->orderByDesc('starts_at')
             ->limit(30)
             ->get()
@@ -209,11 +209,25 @@ class EventService
             ->all();
     }
 
+    private function withMemberCount($query)
+    {
+        return $query->withCount(['members as accepted_members_count' => fn ($q) => $q->where('calendar_user.status', 'accepted')]);
+    }
+
+    private function memberColor(Event $event, Calendar $calendar): ?string
+    {
+        if (! $calendar->member_colors || ($calendar->accepted_members_count ?? 0) < 2) {
+            return null;
+        }
+
+        return $event->creator?->color;
+    }
+
     public function present(Event $event, Calendar $calendar, CarbonImmutable $start): array
     {
         $end = $start->addSeconds($event->durationInSeconds());
         $canEdit = in_array($calendar->pivot->role, [CalendarMember::OWNER, CalendarMember::EDITOR], true);
-        $color = $event->color ?? $calendar->pivot->color ?? $calendar->color;
+        $color = $event->color ?? $this->memberColor($event, $calendar) ?? $calendar->pivot->color ?? $calendar->color;
         $format = $event->all_day ? 'Y-m-d' : 'Y-m-d\TH:i:s';
         $interval = 1;
         $freq = null;
@@ -252,6 +266,7 @@ class EventService
                 'series_end' => $event->ends_at->format($format),
                 'can_edit' => $canEdit,
                 'created_by' => $event->creator?->name,
+                'created_by_color' => $event->creator?->color,
             ],
         ];
     }

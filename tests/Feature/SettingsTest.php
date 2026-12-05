@@ -91,4 +91,17 @@ class SettingsTest extends TestCase
             ->call('setAppearance', null, 'gold')
             ->assertHasErrors('accent');
     }
+
+    public function test_user_can_pick_and_clear_a_person_color(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)->test(Index::class)
+            ->set('personColor', '#EA580C')->assertHasNoErrors()
+            ->set('personColor', 'orange')->assertHasErrors('personColor');
+        $this->assertSame('#ea580c', $user->fresh()->color);
+
+        Livewire::actingAs($user)->test(Index::class)->set('personColor', null);
+        $this->assertNull($user->fresh()->color);
+    }
 }

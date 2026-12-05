@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'person_color' => 'Deine Farbe',
+    'person_color_hint' => 'In geteilten Kalendern erscheinen deine Termine bei allen in dieser Farbe, z. B. du Orange, Papa Grün und Mama Pink.',
+    'person_color_none' => 'Keine',
     'tabs_short' => [
         'notifications' => 'Push',
     ],
@@ -21,6 +24,7 @@ return [
     'accent' => 'Akzentfarbe',
     'accent_hint' => 'Für Buttons, den heutigen Tag und Hervorhebungen. Die Kalenderfarben bleiben, wie sie sind.',
     'messages' => [
+        'color_saved' => 'Farbe gespeichert.',
         'account_saved' => 'Konto gespeichert.',
         'language_changed' => 'Sprache geändert.',
     ],

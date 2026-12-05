@@ -128,7 +128,7 @@
                 <div class="flex items-center gap-3 text-sm text-slate-500">
                     <x-icon name="calendar" :size="18" class="shrink-0" />
                     <span>
-                        <span x-text="detail.calendar_name"></span><template x-if="detail.created_by"><span x-text="' · ' + @js(__('events.created_by')).replace(':name', detail.created_by)"></span></template>
+                        <span x-text="detail.calendar_name"></span><template x-if="detail.created_by"><span> · <span class="inline-block size-2 rounded-full align-middle" x-show="detail.created_by_color" :style="{ background: detail.created_by_color }"></span> <span x-text="@js(__('events.created_by')).replace(':name', detail.created_by)"></span></span></template>
                     </span>
                 </div>
 

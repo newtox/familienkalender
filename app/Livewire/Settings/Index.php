@@ -30,6 +30,8 @@ class Index extends Component
 
     public string $password_confirmation = '';
 
+    public ?string $personColor = null;
+
     public function mount(?string $tab = null)
     {
         if ($tab !== null && ! in_array($tab, static::TABS, true)) {
@@ -39,6 +41,16 @@ class Index extends Component
         $this->tab = $tab ?? 'account';
         $this->name = auth()->user()->name;
         $this->email = auth()->user()->email;
+        $this->personColor = auth()->user()->color;
+    }
+
+    public function updatedPersonColor(): void
+    {
+        $this->validate(['personColor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/']]);
+
+        auth()->user()->forceFill(['color' => $this->personColor ? strtolower($this->personColor) : null])->save();
+
+        $this->dispatch('toast', message: __('settings.messages.color_saved'));
     }
 
     public function saveAccount(): void
@@ -164,6 +176,7 @@ class Index extends Component
     {
         return view('livewire.settings.index', [
             'user' => auth()->user(),
+            'colors' => \App\Models\Calendar::COLORS,
             'tabs' => ['account' => 'user', 'password' => 'key', 'notifications' => 'bell', 'language' => 'globe', 'appearance' => 'eye'],
             'calendars' => $this->tab === 'notifications' ? auth()->user()->acceptedCalendars()->orderBy('name')->get() : collect(),
             'vapidKey' => $this->tab === 'notifications' ? app(VapidKeys::class)->publicKey() : null,

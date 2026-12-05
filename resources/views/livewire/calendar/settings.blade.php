@@ -16,6 +16,13 @@
                     <span class="label">{{ __('common.color') }}</span>
                     <x-color-picker :colors="$colors" model="color" />
                 </div>
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/50">
+                    <input type="checkbox" wire:model="memberColors" class="mt-0.5 size-5 shrink-0 accent-brand-600" />
+                    <span>
+                        <span class="block text-sm font-medium">{{ __('calendars.member_colors') }}</span>
+                        <span class="block text-xs text-slate-500">{{ __('calendars.member_colors_hint') }}</span>
+                    </span>
+                </label>
                 <div class="flex justify-end">
                     <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ __('common.save') }}</button>
                 </div>
@@ -76,7 +83,11 @@
         <ul class="divide-y divide-slate-100 dark:divide-slate-800">
             @foreach ($members as $member)
                 <li wire:key="member-{{ $member->id }}" class="flex items-center gap-3 py-3">
-                    <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                    @if ($member->color && $calendar->member_colors)
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full font-semibold text-white" style="background: {{ $member->color }}">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                    @else
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">{{ mb_strtoupper(mb_substr($member->name, 0, 1)) }}</span>
+                    @endif
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium">
                             {{ $member->name }}

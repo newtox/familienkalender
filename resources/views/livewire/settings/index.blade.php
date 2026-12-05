@@ -48,6 +48,11 @@
                 </div>
             </form>
         </section>
+        <section class="card">
+            <h2 class="mb-1 font-semibold">{{ __('settings.person_color') }}</h2>
+            <p class="mb-4 text-sm text-slate-500">{{ __('settings.person_color_hint') }}</p>
+            <x-color-picker :colors="$colors" model="personColor" live :default-label="__('settings.person_color_none')" />
+        </section>
     @elseif ($tab === 'password')
         <section class="card">
             <h2 class="mb-1 font-semibold">{{ __('settings.change_password') }}</h2>

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'person_color' => 'Your color',
+    'person_color_hint' => 'In shared calendars your events show up in this color for everyone, e.g. you orange, dad green and mum pink.',
+    'person_color_none' => 'None',
     'tabs_short' => [
         'notifications' => 'Push',
     ],
@@ -21,6 +24,7 @@ return [
     'accent' => 'Accent color',
     'accent_hint' => 'Used for buttons, today and highlights. Calendar colors stay as they are.',
     'messages' => [
+        'color_saved' => 'Color saved.',
         'account_saved' => 'Account saved.',
         'language_changed' => 'Language changed.',
     ],

@@ -21,6 +21,8 @@ class Settings extends Component
 
     public string $description = '';
 
+    public bool $memberColors = true;
+
     public string $personalColor = '';
 
     public string $search = '';
@@ -35,6 +37,7 @@ class Settings extends Component
         $this->name = $calendar->name;
         $this->color = $calendar->color;
         $this->description = (string) $calendar->description;
+        $this->memberColors = (bool) $calendar->member_colors;
         $this->personalColor = $calendar->membership(auth()->user())?->color ?? $calendar->color;
     }
 
@@ -46,9 +49,15 @@ class Settings extends Component
             'name' => ['required', 'string', 'max:60'],
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'description' => ['nullable', 'string', 'max:500'],
+            'memberColors' => ['boolean'],
         ]);
 
-        $this->calendar->update($data);
+        $this->calendar->update([
+            'name' => $data['name'],
+            'color' => $data['color'],
+            'description' => $data['description'],
+            'member_colors' => $data['memberColors'],
+        ]);
 
         $this->dispatch('calendars-changed');
         $this->dispatch('toast', message: __('calendars.messages.saved'));
