@@ -3,7 +3,9 @@
 namespace App\Livewire\Calendar;
 
 use App\Models\Event;
+use App\Models\EventReminder;
 use App\Services\EventService;
+use App\Services\Push\ReminderPreferences;
 use Carbon\CarbonImmutable;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -56,13 +58,15 @@ class EventForm extends Component
 
     public string $repeat_until = '';
 
+    public string $reminder = 'default';
+
     private int $durationMinutes = 60;
 
     #[On('open-event-form')]
     public function openForm(?array $defaults = null, ?array $event = null): void
     {
         $this->resetErrorBag();
-        $this->reset('eventId', 'occurrenceDate', 'wasRecurring', 'seriesStart', 'askScope', 'title', 'description', 'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng', 'repeat', 'interval', 'repeat_until');
+        $this->reset('eventId', 'occurrenceDate', 'wasRecurring', 'seriesStart', 'askScope', 'title', 'description', 'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng', 'repeat', 'interval', 'repeat_until', 'reminder');
 
         $tz = config('app.timezone');
 
@@ -89,6 +93,7 @@ class EventForm extends Component
             $this->repeat = $event['repeat'] ?? 'none';
             $this->interval = (int) ($event['interval'] ?? 1);
             $this->repeat_until = (string) ($event['repeat_until'] ?? '');
+            $this->reminder = app(ReminderPreferences::class)->forEvent(auth()->user(), Event::findOrFail($this->eventId))['value'];
         } else {
             $start = CarbonImmutable::parse($defaults['start'] ?? now()->addHour()->startOfHour(), $tz);
             $this->all_day = (bool) ($defaults['allDay'] ?? false);
@@ -142,12 +147,14 @@ class EventForm extends Component
         $input = $this->input($scope ?? 'all');
 
         if ($this->eventId) {
-            $events->update($user, Event::findOrFail($this->eventId), $input, $scope ?? 'all', $this->occurrenceDate);
+            $saved = $events->update($user, Event::findOrFail($this->eventId), $input, $scope ?? 'all', $this->occurrenceDate);
             $message = __('events.messages.saved');
         } else {
-            $events->create($user, $input);
+            $saved = $events->create($user, $input);
             $message = __('events.messages.created');
         }
+
+        app(ReminderPreferences::class)->set($user, $saved, $this->reminder);
 
         $this->open = false;
         $this->askScope = false;
@@ -157,7 +164,14 @@ class EventForm extends Component
 
     public function render()
     {
-        return view('livewire.calendar.event-form', ['calendars' => $this->calendars()]);
+        $calendars = $this->calendars();
+        $default = $calendars->firstWhere('id', $this->calendar_id)?->remind_minutes;
+
+        return view('livewire.calendar.event-form', [
+            'calendars' => $calendars,
+            'reminderOptions' => EventReminder::OPTIONS,
+            'defaultReminder' => $default === null ? __('notifications.reminders.none') : __('notifications.reminders.options.'.$default),
+        ]);
     }
 
     private function calendars()
@@ -166,7 +180,7 @@ class EventForm extends Component
             ->wherePivotIn('role', ['owner', 'editor'])
             ->orderBy('name')
             ->get()
-            ->map(fn ($c) => (object) ['id' => $c->id, 'name' => $c->name, 'color' => $c->pivot->color ?? $c->color]);
+            ->map(fn ($c) => (object) ['id' => $c->id, 'name' => $c->name, 'color' => $c->pivot->color ?? $c->color, 'remind_minutes' => $c->pivot->remind_minutes]);
     }
 
     private function rememberDuration(): void

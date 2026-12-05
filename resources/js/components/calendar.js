@@ -12,6 +12,7 @@ export default ({ locale, strings, routes }) => ({
     currentView: '',
     viewMenu: false,
     detail: null,
+    reminder: null,
     confirming: false,
     touchStart: null,
 
@@ -156,12 +157,28 @@ export default ({ locale, strings, routes }) => ({
             allDay: fcEvent.allDay,
             color: fcEvent.extendedProps.color,
         };
+        this.loadReminder();
+    },
+
+    async loadReminder() {
+        this.reminder = null;
+        const eventId = this.detail?.event_id;
+        if (!eventId) return;
+        const result = await this.$wire.reminderFor(eventId);
+        if (this.detail?.event_id === eventId) this.reminder = result;
+    },
+
+    async saveReminder(value) {
+        if (!this.detail) return;
+        await this.$wire.setReminder(this.detail.event_id, value);
+        this.reminder = { ...this.reminder, value };
     },
 
     showResult(result) {
         this.$dispatch('close-search');
         this.calendar.gotoDate(parseLocal(result.start));
         this.detail = { ...result.extendedProps, title: result.title, start: result.start, end: result.end, allDay: result.allDay, color: result.color };
+        this.loadReminder();
     },
 
     async deleteDetail(scope) {

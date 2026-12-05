@@ -27,6 +27,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'approved_at' => 'datetime',
             'is_admin' => 'boolean',
+            'notify_invitations' => 'boolean',
             'password' => 'hashed',
         ];
     }
@@ -35,7 +36,7 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Calendar::class)
             ->using(CalendarMember::class)
-            ->withPivot(['role', 'status', 'color', 'visible', 'invited_by'])
+            ->withPivot(CalendarMember::PIVOT_COLUMNS)
             ->withTimestamps();
     }
 
@@ -47,6 +48,11 @@ class User extends Authenticatable
     public function pendingInvitations(): BelongsToMany
     {
         return $this->calendars()->wherePivot('status', 'pending');
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
     }
 
     public function ownedCalendars(): HasMany

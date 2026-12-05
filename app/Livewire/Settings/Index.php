@@ -3,14 +3,18 @@
 namespace App\Livewire\Settings;
 
 use App\Http\Middleware\SetLocale;
+use App\Models\EventReminder;
 use App\Models\User;
+use App\Services\Push\PushService;
+use App\Services\Push\VapidKeys;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
 class Index extends Component
 {
-    public const TABS = ['account', 'password', 'language', 'appearance'];
+    public const TABS = ['account', 'password', 'notifications', 'language', 'appearance'];
 
     public string $tab = 'account';
 
@@ -94,11 +98,75 @@ class Index extends Component
         $this->dispatch('theme-changed', theme: $user->theme, accent: $user->accent);
     }
 
+    public function saveSubscription(array $subscription, ?string $userAgent = null): void
+    {
+        $data = validator($subscription, [
+            'endpoint' => ['required', 'url', 'starts_with:https://', 'max:2000'],
+            'keys.p256dh' => ['required', 'string', 'max:255'],
+            'keys.auth' => ['required', 'string', 'max:255'],
+        ])->validate();
+
+        auth()->user()->pushSubscriptions()->updateOrCreate(
+            ['endpoint_hash' => hash('sha256', $data['endpoint'])],
+            [
+                'endpoint' => $data['endpoint'],
+                'public_key' => $data['keys']['p256dh'],
+                'auth_token' => $data['keys']['auth'],
+                'content_encoding' => 'aes128gcm',
+                'user_agent' => Str::limit((string) $userAgent, 490, ''),
+            ],
+        );
+
+        $this->dispatch('toast', message: __('notifications.messages.enabled'));
+    }
+
+    public function removeSubscription(string $endpoint): void
+    {
+        auth()->user()->pushSubscriptions()->where('endpoint_hash', hash('sha256', $endpoint))->delete();
+
+        $this->dispatch('toast', message: __('notifications.messages.disabled'));
+    }
+
+    public function sendTest(PushService $push): void
+    {
+        $user = auth()->user()->load('pushSubscriptions');
+        $sent = $push->send($user, [
+            'title' => __('push.test_title'),
+            'body' => __('push.test_body'),
+            'tag' => 'test',
+        ]);
+
+        $this->dispatch('toast', message: $sent ? __('notifications.messages.test_sent') : __('notifications.messages.test_failed'), type: $sent ? 'success' : 'error');
+    }
+
+    public function setInvitationNotifications(bool $enabled): void
+    {
+        auth()->user()->forceFill(['notify_invitations' => $enabled])->save();
+    }
+
+    public function setCalendarNotification(int $calendarId, string $field, mixed $value): void
+    {
+        abort_unless(in_array($field, ['remind_minutes', 'notify_created', 'notify_updated', 'notify_deleted'], true), 422);
+
+        $calendar = auth()->user()->acceptedCalendars()->findOrFail($calendarId);
+
+        if ($field === 'remind_minutes') {
+            $value = $value === '' || $value === null ? null : (int) $value;
+            abort_unless($value === null || in_array($value, EventReminder::OPTIONS, true), 422);
+        } else {
+            $value = (bool) $value;
+        }
+
+        auth()->user()->calendars()->updateExistingPivot($calendar->id, [$field => $value]);
+    }
+
     public function render()
     {
         return view('livewire.settings.index', [
             'user' => auth()->user(),
-            'tabs' => ['account' => 'user', 'password' => 'key', 'language' => 'globe', 'appearance' => 'eye'],
+            'tabs' => ['account' => 'user', 'password' => 'key', 'notifications' => 'bell', 'language' => 'globe', 'appearance' => 'eye'],
+            'calendars' => $this->tab === 'notifications' ? auth()->user()->acceptedCalendars()->orderBy('name')->get() : collect(),
+            'vapidKey' => $this->tab === 'notifications' ? app(VapidKeys::class)->publicKey() : null,
         ])->title(__('settings.title'));
     }
 }

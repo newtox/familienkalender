@@ -1,8 +1,12 @@
 <?php
 
 return [
+    'tabs_short' => [
+        'notifications' => 'Push',
+    ],
     'tabs' => [
         'account' => 'Konto',
+        'notifications' => 'Benachrichtigungen',
         'appearance' => 'Darstellung',
         'password' => 'Passwort',
         'language' => 'Sprache',

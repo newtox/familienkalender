@@ -94,6 +94,17 @@
                 @error('location_name') <p class="error">{{ $message }}</p> @enderror
             </div>
 
+            <div>
+                <label class="label flex items-center gap-2"><x-icon name="bell" :size="16" class="text-slate-500" /> {{ __('notifications.reminder') }}</label>
+                <select wire:model="reminder" class="input">
+                    <option value="default">{{ __('notifications.reminders.default', ['value' => $defaultReminder]) }}</option>
+                    <option value="none">{{ __('notifications.reminders.none') }}</option>
+                    @foreach ($reminderOptions as $minutes)
+                        <option value="{{ $minutes }}">{{ __('notifications.reminders.options.'.$minutes) }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             @unless ($showDetails)
                 <button type="button" class="btn-ghost -ml-2 px-2 text-brand-600" wire:click="$set('showDetails', true)">
                     <x-icon name="plus" :size="16" /> {{ __('events.more_options') }}

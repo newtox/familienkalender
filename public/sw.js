@@ -1,4 +1,4 @@
-const CACHE = 'fk-static-v1';
+const CACHE = 'fk-static-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
@@ -38,4 +38,41 @@ self.addEventListener('fetch', (event) => {
     if (request.mode === 'navigate') {
         event.respondWith(fetch(request).catch(() => caches.match(OFFLINE_URL)));
     }
+});
+
+self.addEventListener('push', (event) => {
+    let data = {};
+    try {
+        data = event.data ? event.data.json() : {};
+    } catch {
+        data = { body: event.data?.text() };
+    }
+
+    event.waitUntil(
+        self.registration.showNotification(data.title || 'Familienkalender', {
+            body: data.body || '',
+            icon: '/icons/icon-192.png',
+            badge: '/icons/badge-96.png',
+            tag: data.tag || undefined,
+            renotify: !!data.tag,
+            data: { url: data.url || '/' },
+        }),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+            for (const client of clients) {
+                if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+                    client.navigate(target).catch(() => {});
+                    return client.focus();
+                }
+            }
+            return self.clients.openWindow(target);
+        }),
+    );
 });

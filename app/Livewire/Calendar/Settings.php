@@ -5,8 +5,11 @@ namespace App\Livewire\Calendar;
 use App\Models\Calendar;
 use App\Models\CalendarMember;
 use App\Models\User;
+use App\Services\Push\Notifier;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
+
+use function Illuminate\Support\defer;
 
 class Settings extends Component
 {
@@ -60,7 +63,7 @@ class Settings extends Component
         $this->dispatch('calendars-changed');
     }
 
-    public function invite(int $userId): void
+    public function invite(Notifier $notifier, int $userId): void
     {
         $this->authorize('manage', $this->calendar);
 
@@ -83,7 +86,9 @@ class Settings extends Component
         ]);
 
         $this->reset('search');
-        $this->dispatch('member-invited', calendar: $this->calendar->id, user: $user->id);
+        $calendar = $this->calendar;
+        $actor = auth()->user();
+        defer(fn () => $notifier->invited($calendar, $user, $actor));
         $this->dispatch('toast', message: __('calendars.messages.invitation_sent'));
     }
 

@@ -132,6 +132,17 @@
                     </span>
                 </div>
 
+                <div class="flex items-center gap-3 text-sm" x-show="reminder">
+                    <x-icon name="bell" :size="18" class="shrink-0 text-slate-500" />
+                    <select class="input py-1.5 text-sm" :value="reminder?.value" @change="saveReminder($event.target.value)" aria-label="{{ __('notifications.reminder') }}">
+                        <option value="default" x-text="@js(__('notifications.reminders.default')).replace(':value', reminder?.default ?? '')"></option>
+                        <option value="none">{{ __('notifications.reminders.none') }}</option>
+                        @foreach (\App\Models\EventReminder::OPTIONS as $minutes)
+                            <option value="{{ $minutes }}">{{ __('notifications.reminders.options.'.$minutes) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <template x-if="detail.can_edit">
                     <div>
                         <div x-show="confirming" class="rounded-2xl border border-red-200 bg-red-50 p-3 dark:border-red-500/30 dark:bg-red-500/10">

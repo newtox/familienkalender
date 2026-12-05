@@ -38,7 +38,7 @@ class Calendar extends Model
     {
         return $this->belongsToMany(User::class)
             ->using(CalendarMember::class)
-            ->withPivot(['role', 'status', 'color', 'visible', 'invited_by'])
+            ->withPivot(CalendarMember::PIVOT_COLUMNS)
             ->withTimestamps();
     }
 

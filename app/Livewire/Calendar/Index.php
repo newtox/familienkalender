@@ -4,6 +4,7 @@ namespace App\Livewire\Calendar;
 
 use App\Models\Event;
 use App\Services\EventService;
+use App\Services\Push\ReminderPreferences;
 use Livewire\Component;
 
 class Index extends Component
@@ -16,6 +17,18 @@ class Index extends Component
 
         $this->dispatch('events-changed');
         $this->dispatch('toast', message: __('events.messages.deleted'));
+    }
+
+    public function reminderFor(ReminderPreferences $reminders, int $eventId): array
+    {
+        return $reminders->forEvent(auth()->user(), Event::findOrFail($eventId));
+    }
+
+    public function setReminder(ReminderPreferences $reminders, int $eventId, string $value): void
+    {
+        $reminders->set(auth()->user(), Event::findOrFail($eventId), $value);
+
+        $this->dispatch('toast', message: __('notifications.messages.reminder_saved'));
     }
 
     public function render(EventService $events)

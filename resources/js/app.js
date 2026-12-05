@@ -4,6 +4,7 @@ import toast from './components/toast';
 import sheet from './components/sheet';
 import calendar from './components/calendar';
 import placeInput from './components/place-input';
+import pushDevice from './components/push-device';
 import { mapsDirectionsUrl, mapsEmbedUrl, mapsSearchUrl } from './lib/google';
 
 function syncTheme() {
@@ -23,6 +24,7 @@ Alpine.data('toast', toast);
 Alpine.data('sheet', sheet);
 Alpine.data('calendar', calendar);
 Alpine.data('placeInput', placeInput);
+Alpine.data('pushDevice', pushDevice);
 
 window.maps = { searchUrl: mapsSearchUrl, directionsUrl: mapsDirectionsUrl, embedUrl: mapsEmbedUrl };
 

@@ -6,6 +6,7 @@ use App\Models\Calendar;
 use App\Models\CalendarMember;
 use App\Models\Event;
 use App\Models\User;
+use App\Services\Push\Notifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -13,8 +14,14 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
+use function Illuminate\Support\defer;
+
 class EventService
 {
+    public function __construct(private Notifier $notifier)
+    {
+    }
+
     public function rules(): array
     {
         return [
@@ -64,6 +71,8 @@ class EventService
         $event->updated_by = $user->id;
         $event->save();
 
+        $this->notify($event, $user, 'created');
+
         return $event;
     }
 
@@ -86,6 +95,8 @@ class EventService
                 $copy->updated_by = $user->id;
                 $copy->save();
 
+                $this->notify($copy, $user, 'updated');
+
                 return $copy;
             });
         }
@@ -99,6 +110,8 @@ class EventService
         $event->calendar()->associate($target);
         $event->updated_by = $user->id;
         $event->save();
+
+        $this->notify($event, $user, 'updated');
 
         return $event;
     }
@@ -124,12 +137,19 @@ class EventService
             'updated_by' => $user->id,
         ])->save();
 
+        $this->notify($event, $user, 'updated');
+
         return $event;
     }
 
     public function delete(User $user, Event $event, string $scope = 'all', ?string $occurrenceDate = null): void
     {
         Gate::forUser($user)->authorize('editEvents', $event->calendar);
+
+        $snapshot = $event->replicate();
+        $snapshot->id = $event->id;
+        $snapshot->setRelation('calendar', $event->calendar);
+        $this->notify($snapshot, $user, 'deleted', $event->isRecurring() && $scope !== 'all' ? $occurrenceDate : null);
 
         if ($event->isRecurring() && $scope === 'single') {
             $event->excludeDate($this->occurrenceDate($occurrenceDate));
@@ -231,6 +251,12 @@ class EventService
                 'created_by' => $event->creator?->name,
             ],
         ];
+    }
+
+    private function notify(Event $event, User $user, string $action, ?string $occurrenceDate = null): void
+    {
+        $event->loadMissing('calendar');
+        defer(fn () => $this->notifier->eventChanged($event, $user, $action, $occurrenceDate));
     }
 
     private function occurrenceDate(?string $date): string
