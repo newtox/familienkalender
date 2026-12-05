@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'personal' => 'Persönlich',
     'general' => 'Allgemein',
     'members' => 'Mitglieder',
     'members_hint' => 'Bearbeiter können Termine anlegen und ändern, Leser können sie nur sehen.',

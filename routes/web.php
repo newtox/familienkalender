@@ -5,6 +5,7 @@ use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Pending;
 use App\Livewire\Auth\Register;
 use App\Livewire\Calendar\Index as CalendarIndex;
+use App\Livewire\Calendar\Settings as CalendarSettings;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -17,4 +18,5 @@ Route::middleware(['auth', 'approved'])->group(function () {
     Route::post('/logout', LogoutController::class)->name('logout');
 
     Route::get('/', CalendarIndex::class)->name('home');
+    Route::get('/calendars/{calendar}', CalendarSettings::class)->name('calendars.show');
 });

@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Livewire\Calendar;
+
+use App\Models\Calendar;
+use App\Models\CalendarMember;
+use App\Models\User;
+use Illuminate\Validation\Rule;
+use Livewire\Component;
+
+class Settings extends Component
+{
+    public Calendar $calendar;
+
+    public string $name = '';
+
+    public string $color = '';
+
+    public string $description = '';
+
+    public string $personalColor = '';
+
+    public string $search = '';
+
+    public string $inviteRole = CalendarMember::EDITOR;
+
+    public function mount(Calendar $calendar): void
+    {
+        $this->authorize('view', $calendar);
+
+        $this->calendar = $calendar;
+        $this->name = $calendar->name;
+        $this->color = $calendar->color;
+        $this->description = (string) $calendar->description;
+        $this->personalColor = $calendar->membership(auth()->user())?->color ?? $calendar->color;
+    }
+
+    public function save(): void
+    {
+        $this->authorize('manage', $this->calendar);
+
+        $data = $this->validate([
+            'name' => ['required', 'string', 'max:60'],
+            'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'description' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $this->calendar->update($data);
+
+        $this->dispatch('calendars-changed');
+        $this->dispatch('toast', message: __('calendars.messages.saved'));
+    }
+
+    public function updatedPersonalColor(): void
+    {
+        $this->validate(['personalColor' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/']]);
+
+        auth()->user()->calendars()->updateExistingPivot($this->calendar->id, ['color' => $this->personalColor]);
+
+        $this->dispatch('calendars-changed');
+    }
+
+    public function invite(int $userId): void
+    {
+        $this->authorize('manage', $this->calendar);
+
+        $this->validate([
+            'inviteRole' => ['required', Rule::in([CalendarMember::EDITOR, CalendarMember::VIEWER])],
+        ]);
+
+        $user = User::approved()->findOrFail($userId);
+
+        if ($this->calendar->members()->whereKey($user->id)->exists()) {
+            $this->dispatch('toast', message: __('calendars.messages.already_member'), type: 'error');
+
+            return;
+        }
+
+        $this->calendar->members()->attach($user->id, [
+            'role' => $this->inviteRole,
+            'status' => 'pending',
+            'invited_by' => auth()->id(),
+        ]);
+
+        $this->reset('search');
+        $this->dispatch('member-invited', calendar: $this->calendar->id, user: $user->id);
+        $this->dispatch('toast', message: __('calendars.messages.invitation_sent'));
+    }
+
+    public function changeRole(int $userId, string $role): void
+    {
+        $this->authorize('manage', $this->calendar);
+        abort_if($this->calendar->owner_id === $userId || ! in_array($role, [CalendarMember::EDITOR, CalendarMember::VIEWER], true), 422);
+
+        $this->calendar->members()->updateExistingPivot($userId, ['role' => $role]);
+
+        $this->dispatch('toast', message: __('calendars.messages.role_updated'));
+    }
+
+    public function removeMember(int $userId): void
+    {
+        $this->authorize('manage', $this->calendar);
+        abort_if($this->calendar->owner_id === $userId, 422);
+
+        $this->calendar->members()->detach($userId);
+
+        $this->dispatch('toast', message: __('calendars.messages.member_removed'));
+    }
+
+    public function leave()
+    {
+        if ($this->calendar->roleOf(auth()->user()) === CalendarMember::OWNER) {
+            $this->dispatch('toast', message: __('calendars.messages.owner_cannot_leave'), type: 'error');
+
+            return null;
+        }
+
+        $this->calendar->members()->detach(auth()->id());
+        session()->flash('success', __('calendars.messages.left'));
+
+        return $this->redirectRoute('home', navigate: true);
+    }
+
+    public function delete()
+    {
+        $this->authorize('manage', $this->calendar);
+
+        $this->calendar->delete();
+        session()->flash('success', __('calendars.messages.deleted'));
+
+        return $this->redirectRoute('home', navigate: true);
+    }
+
+    public function render()
+    {
+        $user = auth()->user();
+        $role = $this->calendar->roleOf($user);
+        $isOwner = $role === CalendarMember::OWNER;
+
+        $members = $this->calendar->members()
+            ->orderByRaw("case calendar_user.role when 'owner' then 0 when 'editor' then 1 else 2 end")
+            ->orderBy('name')
+            ->get();
+
+        $results = collect();
+        if ($isOwner && mb_strlen(trim($this->search)) >= 2) {
+            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], trim($this->search)).'%';
+            $results = User::approved()
+                ->whereNotIn('id', $members->pluck('id'))
+                ->where(fn ($q) => $q->where('name', 'like', $like)->orWhere('email', 'like', $like))
+                ->orderBy('name')
+                ->limit(8)
+                ->get(['id', 'name', 'email']);
+        }
+
+        return view('livewire.calendar.settings', [
+            'role' => $role,
+            'isOwner' => $isOwner,
+            'members' => $members,
+            'results' => $results,
+            'colors' => Calendar::COLORS,
+        ])->title($this->calendar->name)->layoutData(['back' => route('home')]);
+    }
+}

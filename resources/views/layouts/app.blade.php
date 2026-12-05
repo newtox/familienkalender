@@ -8,26 +8,24 @@
         <div x-data="{ drawer: false }" @close-drawer.window="drawer = false" class="flex min-h-dvh bg-slate-50 dark:bg-slate-950">
             <aside class="hidden w-72 shrink-0 border-r border-slate-200 bg-white lg:block dark:border-slate-800 dark:bg-slate-900">
                 <div class="sticky top-0 h-dvh overflow-y-auto">
-                    @include('partials.sidebar')
+                    <livewire:sidebar />
                 </div>
             </aside>
 
-            <template x-teleport="body">
-                <div class="lg:hidden">
-                    <div x-show="drawer" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-slate-900/40" @click="drawer = false"></div>
-                    <aside
-                        x-show="drawer"
-                        x-cloak
-                        x-transition:enter="transition duration-250 ease-out"
-                        x-transition:enter-start="-translate-x-full"
-                        x-transition:leave="transition duration-200 ease-in"
-                        x-transition:leave-end="-translate-x-full"
-                        class="safe-top fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-900"
-                    >
-                        @include('partials.sidebar')
-                    </aside>
-                </div>
-            </template>
+            <div class="lg:hidden">
+                <div x-show="drawer" x-cloak x-transition.opacity class="fixed inset-0 z-40 bg-slate-900/40" @click="drawer = false"></div>
+                <aside
+                    x-show="drawer"
+                    x-cloak
+                    x-transition:enter="transition duration-250 ease-out"
+                    x-transition:enter-start="-translate-x-full"
+                    x-transition:leave="transition duration-200 ease-in"
+                    x-transition:leave-end="-translate-x-full"
+                    class="safe-top fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-y-auto bg-white shadow-2xl dark:bg-slate-900"
+                >
+                    <livewire:sidebar />
+                </aside>
+            </div>
 
             @if ($bare)
                 <div class="flex h-dvh min-w-0 flex-1 flex-col">

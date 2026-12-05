@@ -37,6 +37,8 @@ class Register extends Component
                 $user->forceFill(['is_admin' => true, 'approved_at' => now()])->save();
             }
 
+            $user->createPersonalCalendar();
+
             return $user;
         });
 

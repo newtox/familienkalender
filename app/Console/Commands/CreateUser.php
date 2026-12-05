@@ -34,6 +34,7 @@ class CreateUser extends Command
                 'locale' => $locale,
             ]);
             $user->forceFill(['approved_at' => now(), 'is_admin' => (bool) $this->option('admin')])->save();
+            $user->createPersonalCalendar();
 
             return $user;
         });

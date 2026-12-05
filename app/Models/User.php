@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -27,6 +29,42 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    public function calendars(): BelongsToMany
+    {
+        return $this->belongsToMany(Calendar::class)
+            ->using(CalendarMember::class)
+            ->withPivot(['role', 'status', 'color', 'visible', 'invited_by'])
+            ->withTimestamps();
+    }
+
+    public function acceptedCalendars(): BelongsToMany
+    {
+        return $this->calendars()->wherePivot('status', 'accepted');
+    }
+
+    public function pendingInvitations(): BelongsToMany
+    {
+        return $this->calendars()->wherePivot('status', 'pending');
+    }
+
+    public function ownedCalendars(): HasMany
+    {
+        return $this->hasMany(Calendar::class, 'owner_id');
+    }
+
+    public function createPersonalCalendar(): Calendar
+    {
+        $calendar = new Calendar([
+            'name' => __('calendars.personal', [], $this->locale),
+            'color' => Calendar::COLORS[($this->id - 1) % count(Calendar::COLORS)],
+        ]);
+        $calendar->owner()->associate($this);
+        $calendar->save();
+        $calendar->members()->attach($this->id, ['role' => CalendarMember::OWNER, 'status' => 'accepted']);
+
+        return $calendar;
     }
 
     public function isApproved(): bool

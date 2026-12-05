@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'personal' => 'Personal',
     'general' => 'General',
     'members' => 'Members',
     'members_hint' => 'Editors can add and change events, viewers can only see them.',
