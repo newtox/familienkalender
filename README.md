@@ -1,58 +1,135 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Familienkalender
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+**English** · [Deutsch](README.de.md)
+
+A self-hosted shared calendar for family and friends, similar to Google Calendar. Everyone gets an account, creates as many calendars as they like and invites other users to them, whether it's the family schedule, birthdays, a shared flat or a club. Events can have a place picked via Google Maps search, and push notifications remind you of upcoming events and tell you when others change something. Built mobile-first and installable as an app on the home screen.
+
+The interface is available in German and English.
+
+<p>
+  <img src="docs/screenshots/mobile-month.png" width="190" alt="Month view">
+  <img src="docs/screenshots/mobile-event.png" width="190" alt="Event with location">
+  <img src="docs/screenshots/mobile-new.png" width="190" alt="New event">
+  <img src="docs/screenshots/mobile-push.png" width="190" alt="Notification settings">
 </p>
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Accounts with admin approval:** anyone can register, but can only sign in once an admin has approved the account. The first registered account automatically becomes admin
+- **Multiple calendars per person**, each with its own colour, e.g. family, birthdays, waste collection
+- **Sharing like Google Calendar:** invite registered users as *editor* (add and change events) or *viewer* (read only). Invitations show up in the app and can be accepted or declined. Every member can pick their own colour for a shared calendar and hide it
+- **Views:** month, week, day and agenda (next 31 days). Swipe left/right to change the period
+- **Events** with all-day option, multi-day events, description (links are clickable) and drag & drop
+- **Recurring events:** daily, weekly, monthly, yearly, every *n* days/weeks/…, optionally until a date. Edit only one occurrence or the whole series, delete one, the following or all
+- **Locations via Google Maps:** place and address search while typing (Places API), map preview in the event, buttons for directions and Google Maps
+- **Push notifications:** turn them on per device. Per calendar you choose a default reminder (at start up to one week before) and whether you want to be notified about new, changed or deleted events by others. Every event can have its own reminder, and invitations notify the invited person
+- **Subscribe on the phone:** every calendar has a private ICS link for Google Calendar, Apple Calendar or Outlook (read only, including recurring events and time zone)
+- **Search** across all events by title, place or description
+- **Forgot password without email:** request a reset on the sign-in page, an admin approves it, then you set a new password yourself on the same device (valid for 24 hours)
+- **Installable PWA** with app icon, standalone mode, shortcut "New event" and offline page
+- **Admin area:** approve or reject registrations and password requests, make admins, set passwords, delete users
+- **Settings** with tabs for account (name, email), password, notifications, language (German/English) and appearance (system, light or dark theme plus accent colour), saved per user
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 13, Livewire 4 with Alpine.js, Tailwind CSS 4, FullCalendar 7, SQLite (MySQL works too via `DB_*`), [php-rrule](https://github.com/rlanvin/php-rrule) for recurrence and [web-push-php](https://github.com/web-push-libs/web-push-php) for notifications.
 
-## Learning Laravel
+Pages are Livewire components (`app/Livewire`) with Blade views (`resources/views/livewire`). Texts live in `lang/de/*.php` and `lang/en/*.php`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Local setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite
+php artisan migrate
+npm install
+npm run build
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Open `http://localhost:8000` and register, the first account becomes admin. Alternatively create one on the command line:
 
-## Contributing
+```bash
+php artisan user:create you@example.com --name=You --admin
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Without `--password` a password is generated and printed.
 
-## Code of Conduct
+For development with hot reload run `php artisan serve` and `npm run dev` side by side. Reminders are sent by the scheduler, locally run `php artisan schedule:work` for that.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Tests:
 
-## Security Vulnerabilities
+```bash
+vendor/bin/phpunit
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Google Maps
+
+The place search needs an API key from the [Google Cloud Console](https://console.cloud.google.com/google/maps-apis/credentials). Enable these APIs for the project:
+
+- **Maps JavaScript API**
+- **Places API (New)**
+- **Maps Embed API** (map preview in the event, free)
+
+Restrict the key to your domain under *Application restrictions → Websites* (e.g. `https://kalender.example.com/*`) and to these three APIs, then put it into `GOOGLE_MAPS_API_KEY`. The monthly free tier is far more than a family needs.
+
+Without a key everything still works: the location is a plain text field and the buttons open Google Maps with a text search.
+
+## Push notifications
+
+Notifications use Web Push, no Firebase or Google account is needed. The VAPID keys are created automatically on first use and stored in `storage/app/private/vapid.json`, so they survive container updates as long as the storage volume stays. If you prefer to set them yourself, generate a pair with `php artisan push:vapid --generate` and put it into `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`. Never change the keys afterwards, otherwise every device has to turn notifications on again.
+
+Notifications need HTTPS. On Android they work in Chrome right away, and best once the app is installed. On an iPhone the app has to be added to the home screen first.
+
+## Deployment (Docker)
+
+Every push to `main` runs the tests first, then the GitHub Action builds and pushes `ghcr.io/newtox/familienkalender:latest`.
+
+1. Generate an app key once:
+   ```bash
+   docker run --rm --entrypoint php ghcr.io/newtox/familienkalender artisan key:generate --show
+   ```
+2. Deploy `docker-compose.yml` (e.g. as a Portainer stack) and fill in `APP_KEY`, `APP_URL`, `GOOGLE_MAPS_API_KEY`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. The admin is created on first start. You can remove the password afterwards, an existing account is never overwritten.
+3. Put a reverse proxy in front, e.g. Caddy:
+   ```
+   kalender.example.com {
+       reverse_proxy 127.0.0.1:8096
+   }
+   ```
+
+Database, VAPID keys, sessions and logs live in the volume mounted at `/var/www/html/storage`. Migrations run automatically on container start, and the scheduler for reminders runs inside the same container.
+
+More accounts can be created in the app (registration plus approval) or inside the container:
+
+```bash
+docker exec -it -u www-data familienkalender php artisan user:create someone@example.com --name=Someone
+```
+
+### Environment variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `APP_KEY` | – | Required. Encrypts sessions and cookies |
+| `APP_URL` | – | Public URL, also used for the subscription links |
+| `GOOGLE_MAPS_API_KEY` | – | Optional. Enables place search and map preview |
+| `VAPID_SUBJECT` | `APP_URL` | Contact for push services, an `https://` URL or `mailto:` address |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | generated | Optional. Push keys, created automatically if empty |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | – | Creates an admin on start if the account does not exist yet |
+| `APP_LOCALE` | `de` | Language before sign-in. The browser language is used if it is German or English, otherwise this one |
+| `APP_TIMEZONE` | `Europe/Berlin` | Time zone of all events |
+| `SESSION_LIFETIME` | `43200` | Minutes until you are signed out (30 days) |
+| `SESSION_SECURE_COOKIE` | – | Set to `true` behind HTTPS |
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)** License.
+
+- **License**: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+By contributing, you agree that your contributions will be licensed under the same license.
+
+## Contact
+
+justin.lys26@gmail.com
