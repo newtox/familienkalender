@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\IcsController;
+use App\Livewire\Admin\Users as AdminUsers;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Pending;
 use App\Livewire\Auth\Register;
@@ -26,4 +27,6 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::patch('/events/{event}/move', [EventController::class, 'move'])->name('events.move');
+
+    Route::get('/admin/users', AdminUsers::class)->middleware('admin')->name('admin.users');
 });
