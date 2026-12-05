@@ -25,6 +25,7 @@ return [
     'confirm_password' => 'Confirm password',
     'new_password' => 'New password',
     'current_password' => 'Current password',
+    'meta_description' => 'One calendar for family and friends: share calendars, add places and get reminders on your phone.',
     'description' => 'Description',
     'color' => 'Color',
     'custom_color' => 'Custom color',

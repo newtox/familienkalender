@@ -25,6 +25,7 @@ return [
     'confirm_password' => 'Passwort bestätigen',
     'new_password' => 'Neues Passwort',
     'current_password' => 'Aktuelles Passwort',
+    'meta_description' => 'Ein Kalender für Familie und Freunde: Kalender teilen, Orte eintragen und aufs Handy erinnert werden.',
     'description' => 'Beschreibung',
     'color' => 'Farbe',
     'custom_color' => 'Eigene Farbe',
