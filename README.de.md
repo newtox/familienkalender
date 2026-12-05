@@ -91,7 +91,7 @@ Bei jedem Push auf `main` laufen zuerst die Tests, danach baut die GitHub Action
    ```bash
    docker run --rm --entrypoint php ghcr.io/newtox/familienkalender artisan key:generate --show
    ```
-2. `docker-compose.yml` deployen (z. B. als Portainer-Stack) und `APP_KEY`, `APP_URL`, `GOOGLE_MAPS_API_KEY`, `ADMIN_EMAIL` und `ADMIN_PASSWORD` eintragen. Der Admin wird beim ersten Start angelegt. Das Passwort kannst du danach wieder entfernen, ein bestehendes Konto wird nie überschrieben.
+2. `docker-compose.yml` mit den Variablen `APP_KEY`, `APP_URL`, `GOOGLE_MAPS_API_KEY`, `ADMIN_EMAIL` und `ADMIN_PASSWORD` deployen, entweder über eine `.env` daneben oder als Portainer-Stack. In Portainer *Repository* wählen mit `https://github.com/newtox/familienkalender`, Referenz `refs/heads/main` und Compose-Pfad `docker-compose.yml`, die Variablen kommen dann unter *Environment variables*. Der Admin wird beim ersten Start angelegt. Das Passwort kannst du danach wieder entfernen, ein bestehendes Konto wird nie überschrieben.
 3. Einen Reverse Proxy davorsetzen, z. B. Caddy:
    ```
    kalender.example.com {
@@ -112,7 +112,9 @@ docker exec -it -u www-data familienkalender php artisan user:create jemand@exam
 | Variable | Standard | Beschreibung |
 | --- | --- | --- |
 | `APP_KEY` | – | Pflicht. Verschlüsselt Sessions und Cookies |
-| `APP_URL` | – | Öffentliche URL, wird auch für die Abo-Links verwendet |
+| `PORT` | `8096` | Port auf dem Host, an `127.0.0.1` gebunden (nur Compose-Datei) |
+| `DATA_PATH` | `/docker_volumes/familienkalender` | Ordner auf dem Host für das Storage-Volume (nur Compose-Datei) |
+| `APP_URL` | – | Pflicht. Öffentliche URL, wird auch für die Abo-Links verwendet |
 | `GOOGLE_MAPS_API_KEY` | – | Optional. Aktiviert Ortssuche und Kartenvorschau |
 | `VAPID_SUBJECT` | `APP_URL` | Kontakt für die Push-Dienste, eine `https://`-URL oder `mailto:`-Adresse |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | erzeugt | Optional. Push-Schlüssel, werden automatisch erzeugt, wenn leer |
