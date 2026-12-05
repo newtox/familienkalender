@@ -107,6 +107,14 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.member_removed'));
     }
 
+    public function regenerateToken(): void
+    {
+        $this->authorize('manage', $this->calendar);
+        $this->calendar->regenerateIcsToken();
+
+        $this->dispatch('toast', message: __('calendars.messages.token_regenerated'));
+    }
+
     public function leave()
     {
         if ($this->calendar->roleOf(auth()->user()) === CalendarMember::OWNER) {

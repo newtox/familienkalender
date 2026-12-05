@@ -113,6 +113,29 @@
         </ul>
     </section>
 
+    @php
+        $icsUrl = route('ics', ['token' => $calendar->ics_token]);
+        $webcalUrl = preg_replace('/^https?:/', 'webcal:', $icsUrl);
+    @endphp
+    <section class="card" x-data="{ copied: false, async copy() { try { await navigator.clipboard.writeText(@js($icsUrl)) } catch (e) { window.prompt(@js(__('calendars.copy_link_prompt')), @js($icsUrl)) } this.copied = true; setTimeout(() => this.copied = false, 2000) } }">
+        <h2 class="mb-1 flex items-center gap-2 font-semibold"><x-icon name="link" :size="18" /> {{ __('calendars.subscribe_title') }}</h2>
+        <p class="mb-4 text-sm text-slate-500">{{ __('calendars.subscribe_text') }}</p>
+        <div class="flex gap-2">
+            <input value="{{ $icsUrl }}" type="text" readonly class="input font-mono text-xs" @focus="$el.select()" />
+            <button type="button" class="btn-secondary shrink-0" @click="copy()">
+                <span x-show="!copied" class="flex items-center gap-2"><x-icon name="copy" :size="16" /> {{ __('common.copy') }}</span>
+                <span x-show="copied" x-cloak class="flex items-center gap-2"><x-icon name="check" :size="16" /> {{ __('common.copied') }}</span>
+            </button>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-2">
+            <a href="{{ $webcalUrl }}" class="btn-secondary text-xs">{{ __('calendars.open_in_app') }}</a>
+            <a href="https://calendar.google.com/calendar/r?cid={{ urlencode($webcalUrl) }}" target="_blank" rel="noopener" class="btn-secondary text-xs">{{ __('calendars.add_to_google') }}</a>
+            @if ($isOwner)
+                <button type="button" class="btn-ghost text-xs" wire:click="regenerateToken" wire:confirm="{{ __('calendars.new_link_confirm') }}">{{ __('calendars.new_link') }}</button>
+            @endif
+        </div>
+    </section>
+
     <section class="card border-red-200 dark:border-red-500/30">
         @if ($isOwner)
             <h2 class="mb-1 font-semibold text-red-600">{{ __('calendars.delete_title') }}</h2>
