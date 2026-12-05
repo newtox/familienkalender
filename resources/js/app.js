@@ -13,7 +13,11 @@ function syncTheme() {
 
 syncTheme();
 document.addEventListener('livewire:navigated', syncTheme);
-window.addEventListener('theme-changed', (event) => applyTheme(event.detail.theme, event.detail.accent));
+window.addEventListener('theme-changed', (event) => {
+    document.documentElement.dataset.theme = event.detail.theme;
+    document.documentElement.dataset.accent = event.detail.accent;
+    applyTheme(event.detail.theme, event.detail.accent);
+});
 
 Alpine.data('toast', toast);
 Alpine.data('sheet', sheet);

@@ -1,0 +1,157 @@
+@php
+    $accentColors = ['blue' => '#2563eb', 'green' => '#059669', 'red' => '#e11d48', 'orange' => '#ea580c', 'purple' => '#7c3aed', 'pink' => '#db2777', 'teal' => '#0d9488'];
+@endphp
+<div class="space-y-4">
+    <nav class="grid grid-cols-4 gap-1 rounded-2xl bg-white p-1 sm:flex sm:w-fit sm:rounded-full dark:bg-slate-900" aria-label="{{ __('settings.title') }}">
+        @foreach ($tabs as $id => $icon)
+            <a
+                href="{{ route('settings', $id) }}"
+                wire:navigate
+                @class([
+                    'flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-medium transition sm:flex-row sm:gap-2 sm:rounded-full sm:px-4 sm:text-sm',
+                    'bg-brand-600 text-white shadow-sm' => $tab === $id,
+                    'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' => $tab !== $id,
+                ])
+            >
+                <x-icon :name="$icon" :size="18" class="shrink-0" />
+                <span class="max-w-full truncate">{{ __('settings.tabs.'.$id) }}</span>
+            </a>
+        @endforeach
+    </nav>
+
+    @if ($tab === 'account')
+        <section class="card">
+            <h2 class="mb-1 font-semibold">{{ __('settings.tabs.account') }}</h2>
+            <p class="mb-4 text-sm text-slate-500">{{ __('settings.account_hint') }}</p>
+            <form class="space-y-4" wire:submit="saveAccount">
+                <div>
+                    <label class="label" for="name">{{ __('common.name') }}</label>
+                    <input id="name" wire:model="name" type="text" class="input" required autocomplete="name" />
+                    @error('name') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="email">{{ __('common.email') }}</label>
+                    <input id="email" wire:model.live.debounce.400ms="email" type="email" class="input" required autocomplete="email" />
+                    @error('email') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                @if (mb_strtolower(trim($email)) !== $user->email)
+                    <div>
+                        <label class="label" for="account_password">{{ __('common.current_password') }}</label>
+                        <input id="account_password" wire:model="account_password" type="password" class="input" required autocomplete="current-password" />
+                        <p class="mt-1 text-xs text-slate-500">{{ __('settings.email_change_hint') }}</p>
+                        @error('account_password') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+                <div class="flex justify-end">
+                    <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ __('common.save') }}</button>
+                </div>
+            </form>
+        </section>
+    @elseif ($tab === 'password')
+        <section class="card">
+            <h2 class="mb-1 font-semibold">{{ __('settings.change_password') }}</h2>
+            <p class="mb-4 text-sm text-slate-500">{{ __('settings.password_hint') }}</p>
+            <form class="space-y-4" wire:submit="savePassword">
+                <input type="text" value="{{ $user->email }}" autocomplete="username" class="hidden" readonly />
+                <div>
+                    <label class="label" for="current_password">{{ __('common.current_password') }}</label>
+                    <input id="current_password" wire:model="current_password" type="password" class="input" required autocomplete="current-password" />
+                    @error('current_password') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="new_password">{{ __('common.new_password') }}</label>
+                    <input id="new_password" wire:model="password" type="password" class="input" required autocomplete="new-password" />
+                    @error('password') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="password_confirmation">{{ __('common.confirm_password') }}</label>
+                    <input id="password_confirmation" wire:model="password_confirmation" type="password" class="input" required autocomplete="new-password" />
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ __('settings.change_password') }}</button>
+                </div>
+            </form>
+            <p class="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-500 dark:bg-slate-800/50">{{ __('settings.forgot_hint') }}</p>
+        </section>
+    @elseif ($tab === 'language')
+        <section class="card">
+            <h2 class="mb-4 font-semibold">{{ __('common.language') }}</h2>
+            <div class="grid gap-2 sm:grid-cols-2">
+                @foreach (['de' => 'Deutsch', 'en' => 'English'] as $code => $label)
+                    <button
+                        type="button"
+                        wire:click="setLocale('{{ $code }}')"
+                        @class([
+                            'flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition',
+                            'border-brand-600 bg-brand-50 dark:bg-brand-600/10' => $user->locale === $code,
+                            'border-slate-200 hover:border-slate-300 dark:border-slate-700 dark:hover:border-slate-600' => $user->locale !== $code,
+                        ])
+                    >
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold uppercase dark:bg-slate-800">{{ $code }}</span>
+                        <span class="min-w-0 flex-1 font-medium">{{ $label }}</span>
+                        @if ($user->locale === $code)
+                            <x-icon name="check" :size="20" class="shrink-0 text-brand-600" />
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+        </section>
+    @elseif ($tab === 'appearance')
+        <section class="card">
+            <h2 class="mb-4 font-semibold">{{ __('settings.theme') }}</h2>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3">
+                @foreach (\App\Models\User::THEMES as $theme)
+                    <button
+                        type="button"
+                        wire:click="setAppearance('{{ $theme }}', null)"
+                        @class([
+                            'rounded-2xl border-2 p-2 text-center transition',
+                            'border-brand-600' => $user->theme === $theme,
+                            'border-slate-200 hover:border-slate-300 dark:border-slate-700' => $user->theme !== $theme,
+                        ])
+                    >
+                        <span class="mb-2 flex h-16 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                            @if ($theme !== 'dark')
+                                <span class="flex flex-1 flex-col gap-1 bg-white p-1.5">
+                                    <span class="h-1.5 w-2/3 rounded bg-slate-300"></span>
+                                    <span class="h-2.5 w-full rounded bg-brand-500"></span>
+                                    <span class="h-1.5 w-1/2 rounded bg-slate-200"></span>
+                                </span>
+                            @endif
+                            @if ($theme !== 'light')
+                                <span class="flex flex-1 flex-col gap-1 bg-slate-900 p-1.5">
+                                    <span class="h-1.5 w-2/3 rounded bg-slate-600"></span>
+                                    <span class="h-2.5 w-full rounded bg-brand-500"></span>
+                                    <span class="h-1.5 w-1/2 rounded bg-slate-700"></span>
+                                </span>
+                            @endif
+                        </span>
+                        <span class="text-sm font-medium">{{ __('settings.themes.'.$theme) }}</span>
+                    </button>
+                @endforeach
+            </div>
+            <p class="mt-3 text-xs text-slate-500">{{ __('settings.theme_hint') }}</p>
+        </section>
+
+        <section class="card">
+            <h2 class="mb-1 font-semibold">{{ __('settings.accent') }}</h2>
+            <p class="mb-4 text-sm text-slate-500">{{ __('settings.accent_hint') }}</p>
+            <div class="flex flex-wrap gap-3">
+                @foreach (\App\Models\User::ACCENTS as $accent)
+                    <button
+                        type="button"
+                        wire:click="setAppearance(null, '{{ $accent }}')"
+                        @class(['flex size-11 items-center justify-center rounded-full ring-offset-2 transition dark:ring-offset-slate-900', 'ring-2 ring-slate-400' => $user->accent === $accent])
+                        style="background: {{ $accentColors[$accent] }}"
+                        aria-label="{{ __('settings.accents.'.$accent) }}"
+                        title="{{ __('settings.accents.'.$accent) }}"
+                    >
+                        @if ($user->accent === $accent)
+                            <x-icon name="check" :size="20" class="text-white" />
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+        </section>
+    @endif
+</div>

@@ -11,6 +11,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetStatus;
 use App\Livewire\Calendar\Index as CalendarIndex;
 use App\Livewire\Calendar\Settings as CalendarSettings;
+use App\Livewire\Settings\Index as Settings;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/ics/{token}.ics', IcsController::class)->name('ics')->middleware('throttle:60,1');
@@ -31,6 +32,8 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::patch('/events/{event}/move', [EventController::class, 'move'])->name('events.move');
+
+    Route::get('/settings/{tab?}', Settings::class)->name('settings');
 
     Route::get('/admin/users', AdminUsers::class)->middleware('admin')->name('admin.users');
 });
