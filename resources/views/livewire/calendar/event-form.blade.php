@@ -49,7 +49,48 @@
 
             <div>
                 <label class="label flex items-center gap-2"><x-icon name="pin" :size="16" class="text-slate-500" /> {{ __('events.location') }}</label>
-                <input wire:model="location_name" type="text" class="input" placeholder="{{ __('events.location_add') }}" maxlength="255" />
+                <div class="relative" x-data="placeInput({ apiKey: @js(config('services.google_maps.key')), locale: @js(app()->getLocale()) })" @click.outside="open = false">
+                    <div class="relative">
+                        <input
+                            x-model="name"
+                            @input="onInput()"
+                            @keydown="onKeydown($event)"
+                            @focus="open = suggestions.length > 0"
+                            type="text"
+                            class="input pr-10"
+                            placeholder="{{ config('services.google_maps.key') ? __('events.location_search') : __('events.location_add') }}"
+                            maxlength="255"
+                            autocomplete="off"
+                            role="combobox"
+                            :aria-expanded="open"
+                        />
+                        <button type="button" x-show="name" class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 hover:text-slate-600" aria-label="{{ __('events.location_remove') }}" @click="clear()">
+                            <x-icon name="close" :size="16" />
+                        </button>
+                    </div>
+                    <p x-show="placeId && address" class="mt-1 flex items-center gap-1 truncate text-xs text-slate-500">
+                        <x-icon name="pin" :size="12" class="shrink-0 text-brand-600" />
+                        <span class="truncate" x-text="address"></span>
+                    </p>
+                    <p x-show="failed && !placeId" class="mt-1 text-xs text-amber-600">{{ __('events.location_unavailable') }}</p>
+                    <ul x-show="open" x-cloak class="absolute inset-x-0 top-full z-20 mt-1 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800" role="listbox">
+                        <template x-for="(suggestion, index) in suggestions" :key="suggestion.id">
+                            <li
+                                role="option"
+                                class="flex cursor-pointer items-start gap-3 px-3 py-2.5 text-sm"
+                                :class="index === highlighted ? 'bg-slate-100 dark:bg-slate-700' : 'hover:bg-slate-50 dark:hover:bg-slate-700/60'"
+                                @mousedown.prevent="choose(suggestion)"
+                            >
+                                <x-icon name="pin" :size="16" class="mt-0.5 shrink-0 text-slate-400" />
+                                <span class="min-w-0">
+                                    <span class="block truncate font-medium" x-text="suggestion.main"></span>
+                                    <span class="block truncate text-xs text-slate-500" x-text="suggestion.secondary"></span>
+                                </span>
+                            </li>
+                        </template>
+                        <li class="px-3 py-1.5 text-right text-[10px] text-slate-400">powered by Google</li>
+                    </ul>
+                </div>
                 @error('location_name') <p class="error">{{ $message }}</p> @enderror
             </div>
 

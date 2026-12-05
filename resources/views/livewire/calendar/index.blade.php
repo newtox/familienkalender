@@ -100,12 +100,21 @@
                 </div>
 
                 <template x-if="detail.location_name">
-                    <div class="flex items-start gap-3">
-                        <x-icon name="pin" :size="18" class="mt-0.5 shrink-0 text-slate-500" />
-                        <span class="min-w-0 text-sm">
-                            <span class="block font-medium" x-text="detail.location_name"></span>
-                            <span class="block text-slate-500" x-show="detail.location_address && detail.location_address !== detail.location_name" x-text="detail.location_address"></span>
-                        </span>
+                    <div class="space-y-2" x-data="{ get place() { return { name: detail.location_name, address: detail.location_address, placeId: detail.location_place_id, lat: detail.location_lat, lng: detail.location_lng } }, apiKey: @js(config('services.google_maps.key')) }">
+                        <a :href="maps.searchUrl(place)" target="_blank" rel="noopener" class="flex items-start gap-3 rounded-xl p-1 hover:bg-slate-50 dark:hover:bg-slate-800">
+                            <x-icon name="pin" :size="18" class="mt-0.5 shrink-0 text-slate-500" />
+                            <span class="min-w-0 text-sm">
+                                <span class="block font-medium" x-text="detail.location_name"></span>
+                                <span class="block text-slate-500" x-show="detail.location_address && detail.location_address !== detail.location_name" x-text="detail.location_address"></span>
+                            </span>
+                        </a>
+                        <template x-if="apiKey && (place.placeId || place.lat != null)">
+                            <iframe :src="maps.embedUrl(apiKey, place, @js(app()->getLocale()))" class="h-44 w-full rounded-2xl border-0 bg-slate-100 dark:bg-slate-800" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen :title="detail.location_name"></iframe>
+                        </template>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a :href="maps.directionsUrl(place)" target="_blank" rel="noopener" class="btn-primary"><x-icon name="route" :size="16" /> {{ __('events.directions') }}</a>
+                            <a :href="maps.searchUrl(place)" target="_blank" rel="noopener" class="btn-secondary"><x-icon name="external" :size="16" /> Google Maps</a>
+                        </div>
                     </div>
                 </template>
 
