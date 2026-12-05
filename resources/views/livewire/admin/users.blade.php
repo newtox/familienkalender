@@ -1,4 +1,4 @@
-<div class="space-y-4" x-data="{ settingPassword: $wire.entangle('settingPassword') }">
+<div class="space-y-4" x-data="{ editing: $wire.entangle('editing') }">
     <section class="card">
         <h2 class="mb-1 flex items-center gap-2 font-semibold">
             {{ __('auth_pages.waiting_title') }}
@@ -55,43 +55,72 @@
     @endif
 
     <section class="card">
-        <h2 class="mb-3 font-semibold">{{ __('admin.all_users') }}</h2>
-        <ul class="divide-y divide-slate-100 dark:divide-slate-800">
+        <h2 class="mb-2 font-semibold">{{ __('admin.all_users') }}</h2>
+        <ul class="-mx-2">
             @foreach ($users as $user)
-                <li wire:key="user-{{ $user->id }}" class="flex flex-wrap items-center gap-2 py-3">
-                    <div class="min-w-0 flex-1">
-                        <p class="flex items-center gap-2 truncate font-medium">
-                            {{ $user->name }}
-                            @if ($user->is_admin)
-                                <span class="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700 uppercase dark:bg-brand-600/20 dark:text-brand-100">Admin</span>
-                            @endif
-                        </p>
-                        <p class="truncate text-xs text-slate-500">{{ $user->email }}</p>
-                    </div>
-                    @if ($user->id !== auth()->id())
-                        <div class="flex gap-1">
-                            <button type="button" class="icon-btn size-9" title="{{ $user->is_admin ? __('admin.remove_admin') : __('admin.make_admin') }}" wire:click="toggleAdmin({{ $user->id }})">
-                                <x-icon name="shield" :size="17" @class(['text-brand-600' => $user->is_admin]) />
-                            </button>
-                            <button type="button" class="icon-btn size-9" title="{{ __('admin.set_password') }}" wire:click="openPassword({{ $user->id }})"><x-icon name="key" :size="17" /></button>
-                            <button type="button" class="icon-btn size-9 text-red-600" title="{{ __('common.delete') }}" wire:click="delete({{ $user->id }})" wire:confirm="{{ __('admin.delete_confirm', ['name' => $user->name]) }}"><x-icon name="trash" :size="17" /></button>
-                        </div>
-                    @endif
+                <li wire:key="user-{{ $user->id }}">
+                    <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-2 py-2.5 text-left hover:bg-slate-100 dark:hover:bg-slate-800" wire:click="edit({{ $user->id }})">
+                        <span @class(['flex size-9 shrink-0 items-center justify-center rounded-full font-semibold', 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-300' => ! $user->color, 'text-white' => $user->color]) @if ($user->color) style="background: {{ $user->color }}" @endif>{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-center gap-2 truncate font-medium">
+                                {{ $user->name }}
+                                @if ($user->is_admin)
+                                    <span class="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase dark:bg-slate-800">Admin</span>
+                                @endif
+                            </span>
+                            <span class="block truncate text-xs text-slate-500">{{ $user->email }}</span>
+                        </span>
+                        <x-icon name="edit" :size="17" class="shrink-0 text-slate-400" />
+                    </button>
                 </li>
             @endforeach
         </ul>
     </section>
 
-    <x-sheet show="settingPassword" close="settingPassword = false" :title="__('admin.set_password_for', ['name' => $passwordUser?->name ?? ''])">
-        <form class="space-y-4" wire:submit="savePassword">
+    <x-sheet show="editing" close="editing = false" :title="__('admin.edit_user')">
+        <form class="space-y-4" wire:submit="save">
             <div>
-                <label class="label" for="admin-password">{{ __('common.new_password') }}</label>
-                <input id="admin-password" wire:model="password" type="text" class="input" autocomplete="off" required />
-                @error('password') <p class="error">{{ $message }}</p> @enderror
+                <label class="label" for="admin-name">{{ __('common.name') }}</label>
+                <input id="admin-name" wire:model="name" type="text" class="input" required />
+                @error('name') <p class="error">{{ $message }}</p> @enderror
             </div>
-            <div class="flex justify-end gap-2">
-                <button type="button" class="btn-ghost" @click="settingPassword = false">{{ __('common.cancel') }}</button>
-                <button type="submit" class="btn-primary">{{ __('common.save') }}</button>
+            <div>
+                <label class="label" for="admin-email">{{ __('common.email') }}</label>
+                <input id="admin-email" wire:model="email" type="email" class="input" required />
+                @error('email') <p class="error">{{ $message }}</p> @enderror
+            </div>
+            <div>
+                <span class="label">{{ __('common.color') }}</span>
+                <x-color-picker :colors="$colors" model="color" :default-label="__('settings.person_color_none')" />
+                @error('color') <p class="error">{{ $message }}</p> @enderror
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="label" for="admin-locale">{{ __('settings.tabs.language') }}</label>
+                    <select id="admin-locale" wire:model="locale" class="input">
+                        <option value="de">Deutsch</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="label" for="admin-password">{{ __('common.new_password') }}</label>
+                    <input id="admin-password" wire:model="password" type="text" class="input" autocomplete="off" placeholder="{{ __('admin.password_unchanged') }}" />
+                    @error('password') <p class="error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+            @if ($userId !== auth()->id())
+                <label class="flex cursor-pointer items-center gap-3">
+                    <input type="checkbox" wire:model="isAdmin" class="size-5 accent-brand-600" />
+                    <span class="text-sm font-medium">Admin</span>
+                </label>
+            @endif
+            <div class="flex items-center gap-2 pt-1">
+                @if ($userId && $userId !== auth()->id())
+                    <button type="button" class="btn-ghost text-red-600 dark:text-red-400" wire:click="delete({{ $userId }})" wire:confirm="{{ __('admin.delete_confirm', ['name' => $name]) }}"><x-icon name="trash" :size="16" /> {{ __('common.delete') }}</button>
+                @endif
+                <span class="flex-1"></span>
+                <button type="button" class="btn-ghost" @click="editing = false">{{ __('common.cancel') }}</button>
+                <button type="submit" class="btn-primary" wire:loading.attr="disabled">{{ __('common.save') }}</button>
             </div>
         </form>
     </x-sheet>

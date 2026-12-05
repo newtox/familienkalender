@@ -2,16 +2,28 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Calendar;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Component;
 
 class Users extends Component
 {
-    public bool $settingPassword = false;
+    public bool $editing = false;
 
-    public ?int $passwordUserId = null;
+    public ?int $userId = null;
+
+    public string $name = '';
+
+    public string $email = '';
+
+    public ?string $color = null;
+
+    public string $locale = 'de';
+
+    public bool $isAdmin = false;
 
     public string $password = '';
 
@@ -43,38 +55,52 @@ class Users extends Component
         $this->dispatch('toast', message: __('admin.messages.request_declined'));
     }
 
-    public function toggleAdmin(int $userId): void
+    public function edit(int $userId): void
     {
-        if ($userId === auth()->id()) {
-            $this->dispatch('toast', message: __('admin.messages.cannot_remove_own_admin'), type: 'error');
+        $user = User::approved()->findOrFail($userId);
 
-            return;
+        $this->resetErrorBag();
+        $this->userId = $user->id;
+        $this->name = $user->name;
+        $this->email = $user->email;
+        $this->color = $user->color;
+        $this->locale = $user->locale ?? config('app.locale');
+        $this->isAdmin = (bool) $user->is_admin;
+        $this->password = '';
+        $this->editing = true;
+    }
+
+    public function save(): void
+    {
+        $user = User::approved()->findOrFail($this->userId);
+        $this->email = mb_strtolower(trim($this->email));
+
+        $this->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'locale' => ['required', Rule::in(['de', 'en'])],
+            'isAdmin' => ['boolean'],
+            'password' => ['nullable', Password::defaults()],
+        ]);
+
+        $user->forceFill([
+            'name' => $this->name,
+            'email' => $this->email,
+            'color' => $this->color ? strtolower($this->color) : null,
+            'locale' => $this->locale,
+            'is_admin' => $user->id === auth()->id() ? true : $this->isAdmin,
+        ]);
+
+        if ($this->password !== '') {
+            $user->forceFill(['password' => $this->password, 'remember_token' => null]);
         }
 
-        $user = User::findOrFail($userId);
-        $user->forceFill(['is_admin' => ! $user->is_admin])->save();
+        $user->save();
 
+        $this->editing = false;
+        $this->dispatch('calendars-changed');
         $this->dispatch('toast', message: __('common.saved'));
-    }
-
-    public function openPassword(int $userId): void
-    {
-        $this->resetErrorBag();
-        $this->reset('password');
-        $this->passwordUserId = $userId;
-        $this->settingPassword = true;
-    }
-
-    public function savePassword(): void
-    {
-        $this->validate(['password' => ['required', Password::defaults()]]);
-
-        User::findOrFail($this->passwordUserId)
-            ->forceFill(['password' => $this->password, 'remember_token' => null])
-            ->save();
-
-        $this->reset('password', 'settingPassword', 'passwordUserId');
-        $this->dispatch('toast', message: __('common.password_changed'));
     }
 
     public function delete(int $userId): void
@@ -87,6 +113,7 @@ class Users extends Component
 
         User::findOrFail($userId)->delete();
 
+        $this->editing = false;
         $this->dispatch('calendars-changed');
         $this->dispatch('toast', message: __('admin.messages.user_deleted'));
     }
@@ -97,7 +124,7 @@ class Users extends Component
             'pending' => User::pending()->orderBy('created_at')->get(),
             'users' => User::approved()->orderBy('name')->get(),
             'resets' => PasswordResetRequest::active()->with('user:id,name,email')->orderBy('created_at')->get(),
-            'passwordUser' => $this->passwordUserId ? User::find($this->passwordUserId) : null,
+            'colors' => Calendar::COLORS,
         ])->title(__('menu.users'));
     }
 }

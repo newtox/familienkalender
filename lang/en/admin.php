@@ -3,11 +3,9 @@
 return [
     'no_pending' => 'No open registrations.',
     'registered_at' => 'registered :date',
+    'edit_user' => 'Edit user',
+    'password_unchanged' => 'Leave empty to keep',
     'all_users' => 'All users',
-    'make_admin' => 'Make admin',
-    'remove_admin' => 'Remove admin rights',
-    'set_password' => 'Set password',
-    'set_password_for' => 'Set password for :name',
     'reject_confirm' => 'Reject and delete the registration of :name?',
     'delete_confirm' => 'Delete :name? Calendars they own are deleted too.',
     'password_requests' => 'Password requests',
@@ -21,6 +19,5 @@ return [
         'request_declined' => 'Request declined.',
         'user_deleted' => 'User deleted.',
         'cannot_delete_self' => 'You cannot delete yourself.',
-        'cannot_remove_own_admin' => 'You cannot remove your own admin rights.',
     ],
 ];
