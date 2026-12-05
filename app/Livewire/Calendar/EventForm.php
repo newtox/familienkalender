@@ -30,6 +30,8 @@ class EventForm extends Component
 
     public string $title = '';
 
+    public ?string $color = null;
+
     public string $description = '';
 
     public bool $all_day = false;
@@ -66,7 +68,7 @@ class EventForm extends Component
     public function openForm(?array $defaults = null, ?array $event = null): void
     {
         $this->resetErrorBag();
-        $this->reset('eventId', 'occurrenceDate', 'wasRecurring', 'seriesStart', 'askScope', 'title', 'description', 'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng', 'repeat', 'interval', 'repeat_until', 'reminder');
+        $this->reset('eventId', 'occurrenceDate', 'wasRecurring', 'seriesStart', 'askScope', 'title', 'color', 'description', 'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng', 'repeat', 'interval', 'repeat_until', 'reminder');
 
         $tz = config('app.timezone');
 
@@ -83,6 +85,7 @@ class EventForm extends Component
             $this->seriesStart = $event['series_start'] ?? null;
             $this->calendar_id = (int) $event['calendar_id'];
             $this->title = $event['title'];
+            $this->color = $event['event_color'] ?? null;
             $this->description = (string) ($event['description'] ?? '');
             $this->all_day = (bool) $event['allDay'];
             $this->location_name = (string) ($event['location_name'] ?? '');
@@ -169,6 +172,7 @@ class EventForm extends Component
 
         return view('livewire.calendar.event-form', [
             'calendars' => $calendars,
+            'colors' => \App\Models\Calendar::COLORS,
             'reminderOptions' => EventReminder::OPTIONS,
             'defaultReminder' => $default === null ? __('notifications.reminders.none') : __('notifications.reminders.options.'.$default),
         ]);
@@ -225,6 +229,7 @@ class EventForm extends Component
         return [
             'calendar_id' => $this->calendar_id,
             'title' => $this->title,
+            'color' => $this->color ?: null,
             'description' => $this->description ?: null,
             'all_day' => $this->all_day,
             'start_date' => $startDate,

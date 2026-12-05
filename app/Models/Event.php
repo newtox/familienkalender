@@ -16,7 +16,7 @@ class Event extends Model
     public const FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY'];
 
     protected $fillable = [
-        'title', 'description',
+        'title', 'color', 'description',
         'location_name', 'location_address', 'location_place_id', 'location_lat', 'location_lng',
         'starts_at', 'ends_at', 'all_day', 'rrule', 'repeat_until', 'exdates',
     ];

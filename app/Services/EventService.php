@@ -27,6 +27,7 @@ class EventService
         return [
             'calendar_id' => ['required', 'integer'],
             'title' => ['required', 'string', 'max:200'],
+            'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'description' => ['nullable', 'string', 'max:5000'],
             'all_day' => ['required', 'boolean'],
             'start_date' => ['required', 'date_format:Y-m-d'],
@@ -212,6 +213,7 @@ class EventService
     {
         $end = $start->addSeconds($event->durationInSeconds());
         $canEdit = in_array($calendar->pivot->role, [CalendarMember::OWNER, CalendarMember::EDITOR], true);
+        $color = $event->color ?? $calendar->pivot->color ?? $calendar->color;
         $format = $event->all_day ? 'Y-m-d' : 'Y-m-d\TH:i:s';
         $interval = 1;
         $freq = null;
@@ -228,13 +230,14 @@ class EventService
             'start' => $start->format($format),
             'end' => $end->format($format),
             'allDay' => $event->all_day,
-            'color' => $calendar->pivot->color ?? $calendar->color,
+            'color' => $color,
             'editable' => $canEdit && ! $event->isRecurring(),
             'extendedProps' => [
                 'event_id' => $event->id,
+                'event_color' => $event->color,
                 'calendar_id' => $calendar->id,
                 'calendar_name' => $calendar->name,
-                'color' => $calendar->pivot->color ?? $calendar->color,
+                'color' => $color,
                 'occurrence_date' => $start->toDateString(),
                 'description' => $event->description,
                 'location_name' => $event->location_name,
@@ -288,6 +291,7 @@ class EventService
 
         return [
             'title' => $data['title'],
+            'color' => isset($data['color']) ? strtolower($data['color']) : null,
             'description' => $data['description'] ?? null,
             'location_name' => $data['location_name'] ?? null,
             'location_address' => $hasPlace ? ($data['location_address'] ?? null) : null,

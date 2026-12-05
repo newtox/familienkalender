@@ -7,6 +7,8 @@ return [
     'start_time' => 'Startzeit',
     'end_date' => 'Enddatum',
     'end_time' => 'Endzeit',
+    'color' => 'Farbe',
+    'color_auto' => 'Automatisch',
     'location' => 'Ort',
     'location_search' => 'Ort oder Adresse suchen',
     'location_add' => 'Ort hinzufügen',

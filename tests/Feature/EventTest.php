@@ -59,6 +59,22 @@ class EventTest extends TestCase
         $this->assertSame($editor->id, $event->created_by);
     }
 
+    public function test_event_color_overrides_calendar_color(): void
+    {
+        $user = User::factory()->create();
+        $calendar = $this->calendarFor($user);
+
+        $this->form($user, $calendar->id, ['title' => 'Bunt', 'color' => '#FF8800'])->call('save')->assertHasNoErrors();
+        $this->form($user, $calendar->id, ['title' => 'Normal'])->call('save')->assertHasNoErrors();
+        $this->form($user, $calendar->id, ['title' => 'Kaputt', 'color' => 'red'])->call('save')->assertHasErrors('color');
+
+        $items = collect($this->feed($user, '2026-12-07', '2026-12-09'))->keyBy('title');
+        $this->assertSame('#ff8800', $items['Bunt']['color']);
+        $this->assertSame('#ff8800', $items['Bunt']['extendedProps']['event_color']);
+        $this->assertSame($calendar->color, $items['Normal']['color']);
+        $this->assertNull($items['Normal']['extendedProps']['event_color']);
+    }
+
     public function test_viewer_cannot_create_events(): void
     {
         $owner = User::factory()->create();

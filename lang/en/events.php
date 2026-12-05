@@ -7,6 +7,8 @@ return [
     'start_time' => 'Start time',
     'end_date' => 'End date',
     'end_time' => 'End time',
+    'color' => 'Color',
+    'color_auto' => 'Automatic',
     'location' => 'Location',
     'location_search' => 'Search for a place or address',
     'location_add' => 'Add location',
