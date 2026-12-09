@@ -101,7 +101,7 @@ Bei jedem Push auf `main` laufen zuerst die Tests, danach baut die GitHub Action
    }
    ```
 
-Datenbank, VAPID-Schlüssel, Sessions und Logs liegen im Volume unter `/var/www/html/storage`. Migrationen laufen beim Containerstart automatisch, und der Scheduler für die Erinnerungen läuft im selben Container.
+Datenbank, VAPID-Schlüssel, Sessions und Logs liegen im Volume unter `/var/www/html/storage`. Migrationen laufen beim Containerstart automatisch. Der Scheduler für die Erinnerungen läuft im eigenen Container `familienkalender-scheduler` aus demselben Image.
 
 Weitere Konten entstehen in der App (Registrierung plus Freigabe) oder im Container:
 

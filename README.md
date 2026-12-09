@@ -101,7 +101,7 @@ Every push to `main` runs the tests first, then the GitHub Action builds and pus
    }
    ```
 
-Database, VAPID keys, sessions and logs live in the volume mounted at `/var/www/html/storage`. Migrations run automatically on container start, and the scheduler for reminders runs inside the same container.
+Database, VAPID keys, sessions and logs live in the volume mounted at `/var/www/html/storage`. Migrations run automatically on container start. The scheduler for reminders runs in its own `familienkalender-scheduler` container from the same image.
 
 More accounts can be created in the app (registration plus approval) or inside the container:
 
