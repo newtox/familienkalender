@@ -13,12 +13,18 @@
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.45",
+        "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4",
         "minishlink/web-push": "^11.0",
         "rlanvin/php-rrule": "^2.6"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.8",
         "fakerphp/faker": "^1.24",
+        "laravel/pail": "^1.2.5",
+        "laravel/pint": "^1.27",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^12.5"
     },
     "autoload": {
