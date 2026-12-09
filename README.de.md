@@ -59,6 +59,8 @@ php artisan user:create du@example.com --name=Du --admin
 
 Ohne `--password` wird ein Passwort erzeugt und ausgegeben.
 
+Ein [Nix-Flake](./flake.nix) mit PHP 8.5 und Node 24 liegt bei, falls du lieber eine Dev-Shell (`nix develop`) nutzt, statt beides selbst zu installieren.
+
 Zum Entwickeln mit Hot Reload `php artisan serve` und `npm run dev` parallel laufen lassen. Erinnerungen verschickt der Scheduler, lokal startest du ihn mit `php artisan schedule:work`.
 
 Tests:
