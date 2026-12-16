@@ -147,6 +147,8 @@ class EventService
     {
         Gate::forUser($user)->authorize('editEvents', $event->calendar);
 
+        // notify() runs deferred after the response, when the event is already deleted or shortened,
+        // so it gets a copy of the event as it was before.
         $snapshot = $event->replicate();
         $snapshot->id = $event->id;
         $snapshot->setRelation('calendar', $event->calendar);

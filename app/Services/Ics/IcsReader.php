@@ -8,6 +8,7 @@ use Throwable;
 
 class IcsReader
 {
+    // Outlook/Exchange exports use Windows time zone names in TZID instead of IANA names.
     private const WINDOWS_ZONES = [
         'W. Europe Standard Time' => 'Europe/Berlin',
         'Central Europe Standard Time' => 'Europe/Budapest',
@@ -149,6 +150,7 @@ class IcsReader
         if ($endsAt->lt($startsAt)) {
             $endsAt = $startsAt;
         }
+        // DTEND is exclusive, an all-day event always ends at least one day after it starts.
         if ($allDay && $endsAt->eq($startsAt)) {
             $endsAt = $startsAt->addDay();
         }
@@ -220,6 +222,7 @@ class IcsReader
             }
         }
 
+        // RFC 5545 forbids COUNT and UNTIL together; UNTIL wins.
         if (isset($parts['COUNT']) && $until) {
             $kept = array_values(array_filter($kept, fn ($k) => ! str_starts_with($k, 'COUNT=')));
         }
@@ -279,6 +282,7 @@ class IcsReader
             return $tzid;
         } catch (Throwable) {
             foreach (DateTimeZone::listIdentifiers() as $identifier) {
+                // Some clients prefix the zone, e.g. "/mozilla.org/20050126_1/Europe/Berlin".
                 if (str_ends_with($tzid, $identifier)) {
                     return $identifier;
                 }
