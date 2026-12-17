@@ -138,4 +138,6 @@ Mit einem Beitrag erklärst du dich einverstanden, dass er unter derselben Lizen
 
 ## Kontakt
 
-justin.lys26@gmail.com
+Fragen oder einen Fehler gefunden?
+- Öffne ein Issue auf GitHub
+- Oder schreib mir an [justin.lys26@gmail.com](mailto:justin.lys26@gmail.com)
