@@ -128,6 +128,18 @@ docker exec -it -u www-data familienkalender php artisan user:create someone@exa
 | `SESSION_LIFETIME` | `43200` | Minutes until you are signed out (30 days) |
 | `SESSION_SECURE_COOKIE` | – | Set to `true` behind HTTPS |
 
+## Contributing
+
+Bug reports and ideas are welcome as issues. If you want to change something yourself:
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m 'Add your feature'`
+4. Push the branch: `git push origin feature/your-feature`
+5. Open a pull request
+
+How to run it locally is described under [Local setup](#local-setup). For bigger changes, please open an issue first so we can talk about it.
+
 ## License
 
 This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)** License.
