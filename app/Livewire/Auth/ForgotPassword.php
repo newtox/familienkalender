@@ -17,6 +17,9 @@ class ForgotPassword extends Component
 {
     public string $email = '';
 
+    /**
+     * Goes straight to the status page if this browser already has an open request.
+     */
     public function mount()
     {
         if (ResetCookie::current()) {
@@ -24,6 +27,10 @@ class ForgotPassword extends Component
         }
     }
 
+    /**
+     * Creates a password reset request for an approved account. An admin has to approve it,
+     * there is no email. The request is remembered in a cookie, which replaces any older request of the user.
+     */
     public function send()
     {
         $this->validate(['email' => ['required', 'string', 'email']]);

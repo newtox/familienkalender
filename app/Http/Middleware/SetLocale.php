@@ -10,6 +10,10 @@ class SetLocale
 {
     public const SUPPORTED = ['de', 'en'];
 
+    /**
+     * Sets the language from the user's setting, the session or the browser, in that order.
+     * Falls back to German.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $locale = $request->user()?->locale
@@ -22,6 +26,9 @@ class SetLocale
         return $next($request);
     }
 
+    /**
+     * The first supported language from the browser's Accept-Language header, or null if none fits.
+     */
     private function browserLocale(Request $request): ?string
     {
         foreach ($request->getLanguages() as $language) {

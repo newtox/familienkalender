@@ -20,6 +20,10 @@ class Register extends Component
 
     public string $password_confirmation = '';
 
+    /**
+     * Creates an account with its own calendar. The very first account becomes an approved admin,
+     * all others have to wait for an admin's approval.
+     */
     public function register()
     {
         $data = $this->validate([

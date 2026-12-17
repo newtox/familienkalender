@@ -45,6 +45,13 @@ class EventService
         ];
     }
 
+    /**
+     * Validates the event form and also checks that a timed event doesn't end before it starts.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
     public function validate(array $input): array
     {
         $data = Validator::make($input, $this->rules())->validate();
@@ -60,6 +67,12 @@ class EventService
         return $data;
     }
 
+    /**
+     * Creates an event in the chosen calendar and notifies the other members.
+     *
+     * @param  User  $user
+     * @param  array<string, mixed>  $input  The fields of the event form.
+     */
     public function create(User $user, array $input): Event
     {
         $data = $this->validate($input);
@@ -77,6 +90,17 @@ class EventService
         return $event;
     }
 
+    /**
+     * Saves an event and notifies the other members. It can also move it to another calendar.
+     * For a series, scope single only changes the one occurrence: it's taken out of the series
+     * and saved as a separate event, which is returned instead.
+     *
+     * @param  User  $user
+     * @param  Event  $event
+     * @param  array<string, mixed>  $input  The fields of the event form.
+     * @param  string  $scope  all or single.
+     * @param  string|null  $occurrenceDate  The date of the occurrence as Y-m-d, needed for single.
+     */
     public function update(User $user, Event $event, array $input, string $scope = 'all', ?string $occurrenceDate = null): Event
     {
         Gate::forUser($user)->authorize('editEvents', $event->calendar);
@@ -117,6 +141,10 @@ class EventService
         return $event;
     }
 
+    /**
+     * Moves a single event to a new time, e.g. after dragging it in the calendar.
+     * All-day events last at least one day. Series can't be moved this way.
+     */
     public function move(User $user, Event $event, string $startsAt, string $endsAt, bool $allDay): Event
     {
         Gate::forUser($user)->authorize('editEvents', $event->calendar);
@@ -143,6 +171,15 @@ class EventService
         return $event;
     }
 
+    /**
+     * Deletes an event and notifies the other members.
+     * For a series, scope single only removes one occurrence, and following ends the series before that date.
+     *
+     * @param  User  $user
+     * @param  Event  $event
+     * @param  string  $scope  all, single or following.
+     * @param  string|null  $occurrenceDate  The date of the occurrence as Y-m-d, needed for single and following.
+     */
     public function delete(User $user, Event $event, string $scope = 'all', ?string $occurrenceDate = null): void
     {
         Gate::forUser($user)->authorize('editEvents', $event->calendar);
@@ -168,6 +205,11 @@ class EventService
         }
     }
 
+    /**
+     * All occurrences between from and to in the user's visible calendars, ready for the calendar view.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function feed(User $user, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $calendars = $this->withMemberCount($user->acceptedCalendars()->wherePivot('visible', true))->get()->keyBy('id');
@@ -188,6 +230,12 @@ class EventService
         return $items;
     }
 
+    /**
+     * Searches the user's calendars for events whose title, description or place contains the term.
+     * Returns at most 30 events, the newest first, and nothing for terms shorter than 2 characters.
+     *
+     * @return list<array<string, mixed>>
+     */
     public function search(User $user, string $term): array
     {
         $term = trim($term);
@@ -211,11 +259,18 @@ class EventService
             ->all();
     }
 
+    /**
+     * Adds the number of members who accepted, which memberColor() needs.
+     */
     private function withMemberCount($query)
     {
         return $query->withCount(['members as accepted_members_count' => fn ($q) => $q->where('calendar_user.status', 'accepted')]);
     }
 
+    /**
+     * The color of the event's creator, if the calendar colors events by member and has more than one member.
+     * Null otherwise.
+     */
     private function memberColor(Event $event, Calendar $calendar): ?string
     {
         if (! $calendar->member_colors || ($calendar->accepted_members_count ?? 0) < 2) {
@@ -225,6 +280,15 @@ class EventService
         return $event->creator?->color;
     }
 
+    /**
+     * Turns one occurrence into the format the calendar view expects.
+     * The color comes from the event, the creator, the user's own color for the calendar or the calendar, in that order.
+     *
+     * @param  Event  $event
+     * @param  Calendar  $calendar  Loaded through the user's calendars, so the pivot holds their role and color.
+     * @param  CarbonImmutable  $start  The start of this occurrence.
+     * @return array<string, mixed>
+     */
     public function present(Event $event, Calendar $calendar, CarbonImmutable $start): array
     {
         $end = $start->addSeconds($event->durationInSeconds());
@@ -273,12 +337,25 @@ class EventService
         ];
     }
 
+    /**
+     * Sends the push notifications after the response, so saving doesn't have to wait for them.
+     *
+     * @param  Event  $event
+     * @param  User  $user
+     * @param  string  $action  created, updated or deleted.
+     * @param  string|null  $occurrenceDate  The date of the occurrence as Y-m-d, if only one was affected.
+     */
     private function notify(Event $event, User $user, string $action, ?string $occurrenceDate = null): void
     {
         $event->loadMissing('calendar');
         defer(fn () => $this->notifier->eventChanged($event, $user, $action, $occurrenceDate));
     }
 
+    /**
+     * Checks that the occurrence date is given as Y-m-d and returns it.
+     *
+     * @throws ValidationException
+     */
     private function occurrenceDate(?string $date): string
     {
         Validator::make(['occurrence_date' => $date], ['occurrence_date' => ['required', 'date_format:Y-m-d']])->validate();
@@ -286,6 +363,13 @@ class EventService
         return $date;
     }
 
+    /**
+     * Turns the validated form into the event's attributes: start and end times, the repeat rule and the place.
+     * The place details are only kept if a place name is set.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     private function attributes(array $data): array
     {
         $tz = config('app.timezone');

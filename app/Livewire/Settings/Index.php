@@ -32,6 +32,9 @@ class Index extends Component
 
     public ?string $personColor = null;
 
+    /**
+     * Opens the given settings tab. Unknown tabs lead back to the first one.
+     */
     public function mount(?string $tab = null)
     {
         if ($tab !== null && ! in_array($tab, static::TABS, true)) {
@@ -44,6 +47,9 @@ class Index extends Component
         $this->personColor = auth()->user()->color;
     }
 
+    /**
+     * Saves the user's own color, used for their events in calendars that color by member.
+     */
     public function updatedPersonColor(): void
     {
         $this->validate(['personColor' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/']]);
@@ -53,6 +59,9 @@ class Index extends Component
         $this->dispatch('toast', message: __('settings.messages.color_saved'));
     }
 
+    /**
+     * Saves name and email address. Changing the email address needs the current password.
+     */
     public function saveAccount(): void
     {
         $user = auth()->user();
@@ -83,6 +92,9 @@ class Index extends Component
         $this->dispatch('toast', message: __('common.password_changed'));
     }
 
+    /**
+     * Saves the language and reloads the page, so everything is shown in the new language.
+     */
     public function setLocale(string $locale)
     {
         abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 422);
@@ -95,6 +107,9 @@ class Index extends Component
         return $this->redirectRoute('settings', ['tab' => 'language']);
     }
 
+    /**
+     * Saves the theme, the accent color or both and tells the page to switch right away.
+     */
     public function setAppearance(?string $theme = null, ?string $accent = null): void
     {
         $user = auth()->user();
@@ -110,6 +125,12 @@ class Index extends Component
         $this->dispatch('theme-changed', theme: $user->theme, accent: $user->accent);
     }
 
+    /**
+     * Saves this device's push subscription, or updates it if the device is already known.
+     *
+     * @param  array{endpoint: string, keys: array{p256dh: string, auth: string}}  $subscription  As the browser's PushManager returns it.
+     * @param  string|null  $userAgent
+     */
     public function saveSubscription(array $subscription, ?string $userAgent = null): void
     {
         $data = validator($subscription, [
@@ -132,6 +153,9 @@ class Index extends Component
         $this->dispatch('toast', message: __('notifications.messages.enabled'));
     }
 
+    /**
+     * Removes this device's push subscription.
+     */
     public function removeSubscription(string $endpoint): void
     {
         auth()->user()->pushSubscriptions()->where('endpoint_hash', hash('sha256', $endpoint))->delete();
@@ -139,6 +163,9 @@ class Index extends Component
         $this->dispatch('toast', message: __('notifications.messages.disabled'));
     }
 
+    /**
+     * Sends a test notification to all of the user's devices.
+     */
     public function sendTest(PushService $push): void
     {
         $user = auth()->user()->load('pushSubscriptions');
@@ -156,6 +183,13 @@ class Index extends Component
         auth()->user()->forceFill(['notify_invitations' => $enabled])->save();
     }
 
+    /**
+     * Saves one of the user's notification settings for a calendar.
+     *
+     * @param  int  $calendarId
+     * @param  string  $field  remind_minutes or one of notify_created, notify_updated and notify_deleted.
+     * @param  mixed  $value  The minutes before the event (empty for none), or on/off for the notify fields.
+     */
     public function setCalendarNotification(int $calendarId, string $field, mixed $value): void
     {
         abort_unless(in_array($field, ['remind_minutes', 'notify_created', 'notify_updated', 'notify_deleted'], true), 422);

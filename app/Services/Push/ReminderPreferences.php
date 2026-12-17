@@ -8,6 +8,11 @@ use App\Models\User;
 
 class ReminderPreferences
 {
+    /**
+     * The user's reminder setting for this event, and the calendar's default as text for the select box.
+     *
+     * @return array{value: string, default: string}
+     */
     public function forEvent(User $user, Event $event): array
     {
         $calendar = $user->acceptedCalendars()->findOrFail($event->calendar_id);
@@ -20,6 +25,13 @@ class ReminderPreferences
         ];
     }
 
+    /**
+     * Saves the user's reminder for this event.
+     *
+     * @param  User  $user
+     * @param  Event  $event
+     * @param  string  $value  default to use the calendar's setting, none for no reminder, or the minutes before the event.
+     */
     public function set(User $user, Event $event, string $value): void
     {
         $user->acceptedCalendars()->findOrFail($event->calendar_id);

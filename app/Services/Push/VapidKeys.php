@@ -14,6 +14,12 @@ class VapidKeys
         return $this->keys()['publicKey'];
     }
 
+    /**
+     * The VAPID details for web-push. The subject has to be a mailto: or https: address,
+     * so a plain email address or an empty value is turned into one.
+     *
+     * @return array{VAPID: array{subject: string, publicKey: string, privateKey: string}}
+     */
     public function auth(): array
     {
         $subject = (string) config('webpush.subject');
@@ -24,6 +30,12 @@ class VapidKeys
         return ['VAPID' => ['subject' => $subject, ...$this->keys()]];
     }
 
+    /**
+     * The VAPID keys from the config, or else from the keys file.
+     * If there are none yet, a new pair is created and saved in the file.
+     *
+     * @return array{publicKey: string, privateKey: string}
+     */
     private function keys(): array
     {
         if ($this->keys) {

@@ -28,6 +28,9 @@ class Sidebar extends Component
         $this->color = Calendar::COLORS[0];
     }
 
+    /**
+     * Shows or hides the calendar's events in the user's view.
+     */
     public function toggle(int $calendarId): void
     {
         $user = auth()->user();
@@ -38,6 +41,9 @@ class Sidebar extends Component
         $this->dispatch('calendars-changed');
     }
 
+    /**
+     * Takes the calendar name from the chosen .ics file if the user hasn't typed one yet.
+     */
     public function updatedImportFile(IcsImporter $importer): void
     {
         $this->validateOnly('importFile', ['importFile' => ['nullable', 'file', 'max:5120', 'extensions:ics']]);
@@ -47,6 +53,10 @@ class Sidebar extends Component
         }
     }
 
+    /**
+     * Creates a calendar owned by the user and imports the chosen .ics file into it, if there is one.
+     * Picks the next color for the following calendar.
+     */
     public function createCalendar(IcsImporter $importer): void
     {
         $data = $this->validate([
@@ -73,6 +83,9 @@ class Sidebar extends Component
             : __('calendars.messages.created'));
     }
 
+    /**
+     * Accepts the invitation to the calendar.
+     */
     public function accept(int $calendarId): void
     {
         $calendar = auth()->user()->pendingInvitations()->findOrFail($calendarId);
@@ -82,6 +95,9 @@ class Sidebar extends Component
         $this->dispatch('toast', message: __('calendars.messages.joined', ['name' => $calendar->name]));
     }
 
+    /**
+     * Declines the invitation and removes the user from the calendar.
+     */
     public function decline(int $calendarId): void
     {
         $calendar = auth()->user()->pendingInvitations()->findOrFail($calendarId);
@@ -91,6 +107,9 @@ class Sidebar extends Component
     }
 
     #[On('calendars-changed')]
+    /**
+     * Re-renders the sidebar when calendars change elsewhere on the page.
+     */
     public function refresh(): void
     {
     }

@@ -24,6 +24,9 @@ class Calendar extends Model
 
     protected $hidden = ['ics_token'];
 
+    /**
+     * Gives every new calendar a secret token for its subscription link.
+     */
     protected static function booted(): void
     {
         static::creating(function (Calendar $calendar) {
@@ -49,6 +52,10 @@ class Calendar extends Model
         return $this->hasMany(Event::class);
     }
 
+    /**
+     * The user's membership in this calendar, also if the invitation is still pending.
+     * Null if the user isn't a member.
+     */
     public function membership(User $user): ?CalendarMember
     {
         $member = $this->members()->whereKey($user->id)->first();
@@ -56,6 +63,10 @@ class Calendar extends Model
         return $member?->pivot;
     }
 
+    /**
+     * The user's role in this calendar (owner, editor or viewer).
+     * Null if they aren't a member or haven't accepted the invitation yet.
+     */
     public function roleOf(User $user): ?string
     {
         $membership = $this->membership($user);
@@ -63,6 +74,9 @@ class Calendar extends Model
         return $membership && $membership->status === 'accepted' ? $membership->role : null;
     }
 
+    /**
+     * Creates a new token for the subscription link. The old link stops working.
+     */
     public function regenerateIcsToken(): void
     {
         $this->forceFill(['ics_token' => Str::random(48)])->save();

@@ -20,6 +20,10 @@ class Login extends Component
 
     public bool $remember = true;
 
+    /**
+     * Logs the user in, with at most 5 failed attempts per email and IP.
+     * Users whose account isn't approved yet are sent to the waiting page.
+     */
     public function login()
     {
         $this->validate([

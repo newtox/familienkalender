@@ -8,6 +8,10 @@ use Carbon\CarbonImmutable;
 
 class IcsWriter
 {
+    /**
+     * Writes the calendar as an .ics file with all events, series and excluded dates.
+     * With recentOnly, events that ended more than a year ago are left out. Series are always included.
+     */
     public function write(Calendar $calendar, bool $recentOnly = false): string
     {
         $lines = [
@@ -81,6 +85,12 @@ class IcsWriter
         return implode("\r\n", array_map(fn ($line) => $this->fold($line), $lines))."\r\n";
     }
 
+    /**
+     * The VTIMEZONE block for Europe/Berlin, so other apps know the summer time rules.
+     * Empty for any other time zone.
+     *
+     * @return list<string>
+     */
     private function timezoneBlock(): array
     {
         if (config('app.timezone') !== 'Europe/Berlin') {
@@ -108,16 +118,25 @@ class IcsWriter
         ];
     }
 
+    /**
+     * Formats the date in UTC as ics wants it, e.g. 20260101T120000Z.
+     */
     private function utc($date): string
     {
         return CarbonImmutable::instance($date)->utc()->format('Ymd\THis\Z');
     }
 
+    /**
+     * Escapes backslashes, semicolons, commas and line breaks in text values.
+     */
     private function escape(string $text): string
     {
         return str_replace(["\\", ';', ',', "\r\n", "\n"], ["\\\\", '\;', '\,', '\n', '\n'], $text);
     }
 
+    /**
+     * Splits lines longer than 75 bytes, as the ics format requires. Never splits inside a character.
+     */
     private function fold(string $line): string
     {
         if (strlen($line) <= 75) {

@@ -65,6 +65,13 @@ class EventForm extends Component
     private int $durationMinutes = 60;
 
     #[On('open-event-form')]
+    /**
+     * Opens the form, either for an existing event clicked in the calendar or for a new one.
+     * A new event starts at the selected time, or at the next full hour, in the first calendar the user can edit.
+     *
+     * @param  array<string, mixed>|null  $defaults  The selected time span and calendar for a new event.
+     * @param  array<string, mixed>|null  $event  The clicked occurrence as the calendar view sees it.
+     */
     public function openForm(?array $defaults = null, ?array $event = null): void
     {
         $this->resetErrorBag();
@@ -118,26 +125,45 @@ class EventForm extends Component
         $this->open = true;
     }
 
+    /**
+     * Remembers the event's length before the start date changes.
+     */
     public function updatingStartDate(): void
     {
         $this->rememberDuration();
     }
 
+    /**
+     * Remembers the event's length before the start time changes.
+     */
     public function updatingStartTime(): void
     {
         $this->rememberDuration();
     }
 
+    /**
+     * Moves the end along with the new start date, so the length stays the same.
+     */
     public function updatedStartDate(): void
     {
         $this->shiftEnd();
     }
 
+    /**
+     * Moves the end along with the new start time, so the length stays the same.
+     */
     public function updatedStartTime(): void
     {
         $this->shiftEnd();
     }
 
+    /**
+     * Saves the event and the user's reminder for it.
+     * When a series is edited, it first asks whether to change only this occurrence or all of them.
+     *
+     * @param  EventService  $events
+     * @param  string|null  $scope  single or all, null until the user has answered.
+     */
     public function save(EventService $events, ?string $scope = null)
     {
         if ($this->eventId && $this->wasRecurring && $scope === null) {
@@ -178,6 +204,9 @@ class EventForm extends Component
         ]);
     }
 
+    /**
+     * The calendars the user can add events to, with the color a new event would get there.
+     */
     private function calendars()
     {
         $user = auth()->user();
@@ -196,6 +225,9 @@ class EventForm extends Component
             ]);
     }
 
+    /**
+     * Stores the current length of the event, falling back to an hour if the times can't be read.
+     */
     private function rememberDuration(): void
     {
         try {
@@ -207,6 +239,9 @@ class EventForm extends Component
         }
     }
 
+    /**
+     * Sets the end to the new start plus the remembered length.
+     */
     private function shiftEnd(): void
     {
         try {
@@ -222,6 +257,13 @@ class EventForm extends Component
         }
     }
 
+    /**
+     * Builds the input for EventService from the form fields.
+     * When the whole series is saved from one occurrence, the dates are moved by the same number of days
+     * relative to the series' first date, so the series doesn't start at the clicked occurrence.
+     *
+     * @return array<string, mixed>
+     */
     private function input(string $scope): array
     {
         $startDate = $this->start_date;

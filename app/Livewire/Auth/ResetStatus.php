@@ -18,6 +18,9 @@ class ResetStatus extends Component
 
     public string $password_confirmation = '';
 
+    /**
+     * Goes back to the request form if this browser has no open request.
+     */
     public function mount()
     {
         if (! ResetCookie::current()) {
@@ -27,6 +30,10 @@ class ResetStatus extends Component
         }
     }
 
+    /**
+     * Sets the new password once an admin has approved the request.
+     * Logs the user out everywhere else and in here.
+     */
     public function savePassword()
     {
         $resetRequest = ResetCookie::current();
@@ -51,6 +58,9 @@ class ResetStatus extends Component
         return $this->redirectRoute('home');
     }
 
+    /**
+     * Withdraws the request and forgets it in this browser.
+     */
     public function cancel()
     {
         ResetCookie::current()?->delete();

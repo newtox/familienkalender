@@ -13,6 +13,16 @@ class Notifier
     {
     }
 
+    /**
+     * Tells the calendar's other members that an event was created, changed or deleted.
+     * Only members who turned on that kind of notification and have a device for push get it,
+     * each in their own language.
+     *
+     * @param  Event  $event
+     * @param  User  $actor  The user who made the change, who isn't notified.
+     * @param  string  $action  created, updated or deleted.
+     * @param  string|null  $occurrenceDate  The date as Y-m-d if only one occurrence of a series was deleted.
+     */
     public function eventChanged(Event $event, User $actor, string $action, ?string $occurrenceDate = null): void
     {
         $calendar = $event->calendar;
@@ -42,6 +52,9 @@ class Notifier
         $this->push->sendMany($items);
     }
 
+    /**
+     * Tells the user about an invitation to the calendar, unless they turned that off.
+     */
     public function invited(Calendar $calendar, User $invitee, User $actor): void
     {
         if (! $invitee->notify_invitations) {
@@ -58,6 +71,13 @@ class Notifier
         ]);
     }
 
+    /**
+     * The event's date and time as text in the given language, for the notification body.
+     *
+     * @param  Event  $event
+     * @param  string  $locale
+     * @param  string|null  $occurrenceDate  For a series, the date of the occurrence as Y-m-d.
+     */
     public function when(Event $event, string $locale, ?string $occurrenceDate = null): string
     {
         $start = $event->starts_at;

@@ -15,11 +15,21 @@ class IcsImporter
     {
     }
 
+    /**
+     * The calendar name stored in the .ics file, or null if it has none.
+     */
     public function name(string $content): ?string
     {
         return $this->reader->read($content)['name'];
     }
 
+    /**
+     * Imports the events of an .ics file into the calendar. Events that were imported before
+     * are updated instead of added again. Changed single occurrences of a series are saved as
+     * separate events and taken out of the series.
+     *
+     * @return array{created: int, updated: int, total: int}
+     */
     public function import(Calendar $calendar, User $user, string $content): array
     {
         $parsed = $this->reader->read($content);
@@ -52,6 +62,16 @@ class IcsImporter
         return $result;
     }
 
+    /**
+     * Creates the event or updates the existing one with the same UID, and counts it in the result.
+     * Events this app exported itself are matched back to the original by their ID.
+     *
+     * @param  Calendar  $calendar
+     * @param  User  $user
+     * @param  string|null  $uid  The UID to remember the event by, with #date for a changed occurrence.
+     * @param  array<string, mixed>  $item  An event from IcsReader::read().
+     * @param  array{created: int, updated: int, total: int}  $result
+     */
     private function store(Calendar $calendar, User $user, ?string $uid, array $item, array &$result): Event
     {
         $event = $uid ? $calendar->events()->where('ics_uid', $uid)->first() : null;

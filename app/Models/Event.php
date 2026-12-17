@@ -44,11 +44,18 @@ class Event extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /**
+     * Whether the event repeats.
+     */
     public function isRecurring(): bool
     {
         return filled($this->rrule);
     }
 
+    /**
+     * Limits the query to events that may take place between from and to.
+     * For series this is only a rough filter, occurrenceStartsBetween() finds the actual dates.
+     */
     public function scopeOverlapping(Builder $query, CarbonImmutable $from, CarbonImmutable $to): void
     {
         $query->where('starts_at', '<', $to)->where(function (Builder $q) use ($from) {
@@ -63,6 +70,10 @@ class Event extends Model
         return max(0, $this->ends_at->getTimestamp() - $this->starts_at->getTimestamp());
     }
 
+    /**
+     * Builds the repeat rule of the series, starting at the event and ending at repeat_until.
+     * Null if the event doesn't repeat.
+     */
     public function buildRule(): ?RRule
     {
         if (! $this->isRecurring()) {
@@ -85,6 +96,12 @@ class Event extends Model
         return new RRule($parts);
     }
 
+    /**
+     * The start times of all occurrences that overlap the time span, without the excluded dates.
+     * A single event gives at most one start time.
+     *
+     * @return list<CarbonImmutable>
+     */
     public function occurrenceStartsBetween(CarbonImmutable $from, CarbonImmutable $to): array
     {
         if (! $this->isRecurring()) {
@@ -109,6 +126,11 @@ class Event extends Model
         return $starts;
     }
 
+    /**
+     * Takes a single date out of the series, e.g. when that occurrence is deleted or edited on its own.
+     *
+     * @param  string  $date  The date as Y-m-d.
+     */
     public function excludeDate(string $date): void
     {
         $dates = $this->exdates ?? [];

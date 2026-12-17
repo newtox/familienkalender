@@ -35,6 +35,12 @@ class IcsReader
         $this->zone = config('app.timezone');
     }
 
+    /**
+     * Reads an .ics file and returns the calendar name and its events.
+     * Cancelled events and events without a valid start are skipped.
+     *
+     * @return array{name: string|null, events: list<array<string, mixed>>}
+     */
     public function read(string $content): array
     {
         $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
@@ -94,6 +100,12 @@ class IcsReader
         ];
     }
 
+    /**
+     * Splits a line into the property name, its parameters and the value.
+     * Colons inside quoted parameters don't count as the separator.
+     *
+     * @return array{0: string, 1: array<string, string>, 2: string}
+     */
     private function parseLine(string $line): array
     {
         $colon = null;
@@ -125,6 +137,14 @@ class IcsReader
         return [$name, $params, $value];
     }
 
+    /**
+     * Turns the raw properties of a VEVENT into an event.
+     * Missing end times are taken from the duration or set to a sensible default.
+     * Null if the event is cancelled or has no valid start.
+     *
+     * @param  array<string, list<array{params: array<string, string>, value: string}>>  $raw
+     * @return array<string, mixed>|null
+     */
     private function event(array $raw): ?array
     {
         $first = fn (string $key) => $raw[$key][0] ?? null;
@@ -194,6 +214,12 @@ class IcsReader
         return $event;
     }
 
+    /**
+     * Keeps only the parts of an RRULE this app supports and splits off UNTIL as a date.
+     * Returns no rule for frequencies other than daily, weekly, monthly and yearly.
+     *
+     * @return array{0: string|null, 1: CarbonImmutable|null}
+     */
     private function rule(string $value, bool $allDay): array
     {
         $parts = [];
@@ -230,11 +256,23 @@ class IcsReader
         return [mb_substr(implode(';', $kept), 0, 250), $until];
     }
 
+    /**
+     * Whether the property is a date without a time, which makes the event all-day.
+     *
+     * @param  array{params: array<string, string>, value: string}  $property
+     */
     private function isDate(array $property): bool
     {
         return strtoupper($property['params']['VALUE'] ?? '') === 'DATE' || preg_match('/^\d{8}$/', trim($property['value']));
     }
 
+    /**
+     * Reads a date or date-time in the app's time zone.
+     * Times in UTC or another time zone are converted, null if the value can't be read.
+     *
+     * @param  array{params: array<string, string>, value: string}  $property
+     * @param  bool  $allDay
+     */
     private function date(array $property, bool $allDay): ?CarbonImmutable
     {
         $value = trim($property['value']);
@@ -265,6 +303,10 @@ class IcsReader
         }
     }
 
+    /**
+     * Turns a TZID into a time zone PHP knows, also Windows names and prefixed names.
+     * Falls back to the app's time zone.
+     */
     private function zoneFor(?string $tzid): string
     {
         if (! $tzid) {
@@ -292,6 +334,9 @@ class IcsReader
         }
     }
 
+    /**
+     * Adds an ISO 8601 duration like PT1H30M to the start. Negative or unreadable durations are ignored.
+     */
     private function addDuration(CarbonImmutable $start, string $duration): CarbonImmutable
     {
         if (! preg_match('/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/i', trim($duration), $m)) {
@@ -303,6 +348,9 @@ class IcsReader
         return ($m[1] ?? '') === '-' ? $start : $start->addSeconds($seconds);
     }
 
+    /**
+     * Undoes the escaping of text values, e.g. \n becomes a line break and \, a comma.
+     */
     private function unescape(string $value): string
     {
         return preg_replace_callback('/\\\\([\\\;,nN])/', fn ($m) => strtolower($m[1]) === 'n' ? "\n" : $m[1], $value);

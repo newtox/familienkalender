@@ -47,6 +47,10 @@ class Settings extends Component
         $this->personalColor = $calendar->membership(auth()->user())?->color ?? $calendar->color;
     }
 
+    /**
+     * Saves the calendar's name, color, description and whether events are colored by member.
+     * Only the owner can do this.
+     */
     public function save(): void
     {
         $this->authorize('manage', $this->calendar);
@@ -69,6 +73,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.saved'));
     }
 
+    /**
+     * Saves the color the calendar has for this user only.
+     */
     public function updatedPersonalColor(): void
     {
         $this->validate(['personalColor' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/']]);
@@ -78,6 +85,10 @@ class Settings extends Component
         $this->dispatch('calendars-changed');
     }
 
+    /**
+     * Invites a user to the calendar as editor or viewer and notifies them.
+     * The user has to accept before they're a member.
+     */
     public function invite(Notifier $notifier, int $userId): void
     {
         $this->authorize('manage', $this->calendar);
@@ -107,6 +118,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.invitation_sent'));
     }
 
+    /**
+     * Makes a member editor or viewer. The owner's role can't be changed.
+     */
     public function changeRole(int $userId, string $role): void
     {
         $this->authorize('manage', $this->calendar);
@@ -117,6 +131,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.role_updated'));
     }
 
+    /**
+     * Removes a member from the calendar. The owner can't be removed.
+     */
     public function removeMember(int $userId): void
     {
         $this->authorize('manage', $this->calendar);
@@ -127,6 +144,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.member_removed'));
     }
 
+    /**
+     * Imports an .ics file into the calendar, see IcsImporter::import().
+     */
     public function import(IcsImporter $importer): void
     {
         abort_unless(auth()->user()->can('editEvents', $this->calendar), 403);
@@ -146,6 +166,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.imported', ['count' => $result['created'] + $result['updated']]));
     }
 
+    /**
+     * Creates a new subscription link. Apps using the old one stop getting updates.
+     */
     public function regenerateToken(): void
     {
         $this->authorize('manage', $this->calendar);
@@ -154,6 +177,9 @@ class Settings extends Component
         $this->dispatch('toast', message: __('calendars.messages.token_regenerated'));
     }
 
+    /**
+     * Leaves the calendar. The owner can't leave it, only delete it.
+     */
     public function leave()
     {
         if ($this->calendar->roleOf(auth()->user()) === CalendarMember::OWNER) {
@@ -168,6 +194,9 @@ class Settings extends Component
         return $this->redirectRoute('home', navigate: true);
     }
 
+    /**
+     * Deletes the calendar with all its events. Only the owner can do this.
+     */
     public function delete()
     {
         $this->authorize('manage', $this->calendar);

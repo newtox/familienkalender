@@ -27,11 +27,17 @@ class Users extends Component
 
     public string $password = '';
 
+    /**
+     * Only admins may use this page, also for later Livewire requests.
+     */
     public function boot(): void
     {
         abort_unless(auth()->user()?->is_admin, 403);
     }
 
+    /**
+     * Approves a new account, so the user can log in.
+     */
     public function approve(int $userId): void
     {
         $user = User::pending()->findOrFail($userId);
@@ -40,6 +46,9 @@ class Users extends Component
         $this->dispatch('toast', message: __('admin.messages.approved', ['name' => $user->name]));
     }
 
+    /**
+     * Approves a password reset. The user can then set a new password in the browser they asked from.
+     */
     public function approveReset(int $resetId): void
     {
         $reset = PasswordResetRequest::active()->with('user')->findOrFail($resetId);
@@ -48,6 +57,9 @@ class Users extends Component
         $this->dispatch('toast', message: __('admin.messages.reset_approved', ['name' => $reset->user->name]));
     }
 
+    /**
+     * Declines and deletes the password reset request.
+     */
     public function declineReset(int $resetId): void
     {
         PasswordResetRequest::findOrFail($resetId)->delete();
@@ -55,6 +67,9 @@ class Users extends Component
         $this->dispatch('toast', message: __('admin.messages.request_declined'));
     }
 
+    /**
+     * Opens the edit form with the user's current data.
+     */
     public function edit(int $userId): void
     {
         $user = User::approved()->findOrFail($userId);
@@ -70,6 +85,10 @@ class Users extends Component
         $this->editing = true;
     }
 
+    /**
+     * Saves the user. The password is only changed if a new one is entered.
+     * Admins can't take their own admin rights away.
+     */
     public function save(): void
     {
         $user = User::approved()->findOrFail($this->userId);
@@ -103,6 +122,9 @@ class Users extends Component
         $this->dispatch('toast', message: __('common.saved'));
     }
 
+    /**
+     * Deletes the user. Admins can't delete their own account.
+     */
     public function delete(int $userId): void
     {
         if ($userId === auth()->id()) {

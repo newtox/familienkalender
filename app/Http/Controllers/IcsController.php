@@ -8,6 +8,10 @@ use Illuminate\Http\Response;
 
 class IcsController extends Controller
 {
+    /**
+     * Serves the calendar for subscribing in other apps. The secret token in the link is the only access check,
+     * and only recent and upcoming events are included.
+     */
     public function __invoke(IcsWriter $writer, string $token): Response
     {
         $calendar = Calendar::where('ics_token', $token)->firstOrFail();
@@ -19,6 +23,9 @@ class IcsController extends Controller
         ]);
     }
 
+    /**
+     * Downloads the whole calendar as an .ics file.
+     */
     public function export(IcsWriter $writer, Calendar $calendar): Response
     {
         abort_unless(auth()->user()->can('view', $calendar), 403);

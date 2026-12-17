@@ -32,6 +32,9 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * All calendars the user is a member of or has been invited to.
+     */
     public function calendars(): BelongsToMany
     {
         return $this->belongsToMany(Calendar::class)
@@ -60,6 +63,9 @@ class User extends Authenticatable
         return $this->hasMany(Calendar::class, 'owner_id');
     }
 
+    /**
+     * Creates the user's own calendar with a color from the list and makes them its owner.
+     */
     public function createPersonalCalendar(): Calendar
     {
         $calendar = new Calendar([
@@ -73,16 +79,25 @@ class User extends Authenticatable
         return $calendar;
     }
 
+    /**
+     * Whether an admin has approved the account.
+     */
     public function isApproved(): bool
     {
         return $this->approved_at !== null;
     }
 
+    /**
+     * Limits the query to accounts an admin has approved.
+     */
     public function scopeApproved(Builder $query): void
     {
         $query->whereNotNull('approved_at');
     }
 
+    /**
+     * Limits the query to accounts that are still waiting for approval.
+     */
     public function scopePending(Builder $query): void
     {
         $query->whereNull('approved_at');

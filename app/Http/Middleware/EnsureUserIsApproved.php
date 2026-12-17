@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsApproved
 {
+    /**
+     * Logs out users whose account an admin hasn't approved yet and shows them the waiting page.
+     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();

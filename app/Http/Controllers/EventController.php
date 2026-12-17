@@ -14,6 +14,10 @@ class EventController extends Controller
     {
     }
 
+    /**
+     * Returns the events between start and end for the calendar view, with series expanded
+     * to single occurrences. At most about 400 days are allowed at once.
+     */
     public function index(Request $request): JsonResponse
     {
         $request->validate([
@@ -29,6 +33,9 @@ class EventController extends Controller
         return response()->json($this->events->feed($request->user(), $from, $to));
     }
 
+    /**
+     * Moves a single event after it was dragged in the calendar view. Series can't be dragged.
+     */
     public function move(Request $request, Event $event): JsonResponse
     {
         $data = $request->validate([

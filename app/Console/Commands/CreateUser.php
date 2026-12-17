@@ -13,6 +13,10 @@ class CreateUser extends Command
 
     protected $description = 'Create an approved user account';
 
+    /**
+     * Creates an approved account with its own calendar.
+     * Prints a random password if none was given.
+     */
     public function handle(): int
     {
         $email = Str::lower($this->argument('email'));

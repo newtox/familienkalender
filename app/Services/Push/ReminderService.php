@@ -19,6 +19,12 @@ class ReminderService
     {
     }
 
+    /**
+     * Finds the reminders that are due now. Reminders from the last few minutes are included too,
+     * so none get lost if the scheduler was late. All-day events count from 9 o'clock.
+     *
+     * @return list<array{user: User, event: Event, start: CarbonImmutable, minutes: int}>
+     */
     public function due(CarbonImmutable $now): array
     {
         $now = $now->setTimezone(config('app.timezone'))->startOfMinute();
@@ -70,6 +76,10 @@ class ReminderService
         return $due;
     }
 
+    /**
+     * Sends the due reminders and returns how many devices got one.
+     * Each reminder is only sent once, sent_reminders keeps track of that for 30 days.
+     */
     public function send(CarbonImmutable $now): int
     {
         $items = [];
@@ -94,6 +104,12 @@ class ReminderService
         return $items ? $this->push->sendMany($items) : 0;
     }
 
+    /**
+     * Builds the notification text: how long until the event, the date and the place.
+     *
+     * @param  array{user: User, event: Event, start: CarbonImmutable, minutes: int}  $reminder
+     * @return array{title: string, body: string, url: string, tag: string}
+     */
     private function message(array $reminder): array
     {
         $user = $reminder['user'];
