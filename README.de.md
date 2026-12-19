@@ -126,7 +126,7 @@ docker exec -it -u www-data familienkalender php artisan user:create jemand@exam
 | `APP_LOCALE` | `de` | Sprache vor der Anmeldung. Ist die Browsersprache Deutsch oder Englisch, wird diese genommen, sonst diese hier |
 | `APP_TIMEZONE` | `Europe/Berlin` | Zeitzone aller Termine |
 | `SESSION_LIFETIME` | `43200` | Minuten bis zur automatischen Abmeldung (30 Tage) |
-| `SESSION_SECURE_COOKIE` | – | Hinter HTTPS auf `true` setzen |
+| `SESSION_SECURE_COOKIE` | `true` | Cookies nur über HTTPS. Nur auf `false` setzen, wenn der Kalender ohne HTTPS läuft |
 
 ## Mitwirken
 
