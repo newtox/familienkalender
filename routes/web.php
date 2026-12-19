@@ -38,3 +38,6 @@ Route::middleware(['auth', 'approved'])->group(function () {
 
     Route::get('/admin/users', AdminUsers::class)->middleware('admin')->name('admin.users');
 });
+
+// Unknown URLs still go through the web middleware, so the 404 page is in the visitor's language.
+Route::fallback(fn () => abort(404));
