@@ -20,7 +20,7 @@ class ErrorPagesTest extends TestCase
             foreach ($texts as $code => $key) {
                 $this->get('/fails/'.$code)->assertStatus($code)
                     ->assertSee('<title>'.$code.' · '.config('app.name').'</title>', false)
-                    ->assertSee(__('errors.'.$key.'_title'), false);
+                    ->assertSee(__('errors.'.$key.'_title'));
             }
         }
     }
